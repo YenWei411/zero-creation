@@ -528,6 +528,10 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .deck .scr[data-slot="2"] { z-index: 1; transform: translate(20%, -24%) scale(.88); }
 .deck .scr[data-slot="1"] video { opacity: .8; }
 .deck .scr[data-slot="2"] video { opacity: .6; }
+/* once the script is up it places the windows itself, frame by frame, and they turn with a finger dragged sideways */
+.deck { touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
+.deck.drag { cursor: grabbing; }
+.deck.live .scr, .deck.live .scr video { transition: none; }
 @media (prefers-reduced-motion: reduce) { .deck .scr, .deck .scr video { transition: none; } }
 .rec-tag { position: absolute; top: 22px; left: 24px; display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; letter-spacing: .14em; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
 .rec-tag::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #e0412f; animation: recBlink 1.2s steps(1) infinite; }
@@ -1626,4 +1630,14 @@ body.wiping .guide { opacity: 0; transition-duration: .15s; }   /* the guide ste
 :root[data-theme="brown"] { --film: #1d120c; }
 @media (max-width: 860px) {
   .film { --fh: clamp(64px, 9.5vh, 84px); left: -40%; right: -40%; top: var(--yp, var(--y)); }
+}
+
+/* ================= lighter on phones ================= */
+/* a page two deep under the others isn't drawn (app.js, updateStack) */
+main > section.away { visibility: hidden; }
+/* the paper: the middle of each sheet, which is all an upright screen shows of it, at a third of the weight */
+@media (max-width: 860px) {
+  :root { --paper-img: url(media/m/paper.jpg); --dark-img: url(media/m/paper-dark.jpg); --team-img: url(media/m/paper.jpg); }
+  :root[data-theme="brown"] { --paper-img: url(media/m/paper-cream.jpg); --dark-img: url(media/m/paper-espresso.jpg); --team-img: url(media/m/paper-greige.jpg); }
+  .np-sheet { background-image: url(media/m/paper.jpg); }
 }

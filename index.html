@@ -232,10 +232,11 @@
       <div><dt>Location</dt><dd>Kuala Lumpur, MY</dd></div>
       <div><dt>Scenes</dt><dd>01 Event &middot; 02 Corporate</dd></div>
     </dl>
+    <!-- both films play as 25-second loops cut from the full films (which are kept in _unused/full, outside the published site) -->
     <div class="gallery">
       <figure class="g-item">
         <div class="rec">
-          <video muted loop playsinline preload="none" poster="media/event.jpg" src="media/event.mp4"></video>
+          <video muted loop playsinline preload="none" poster="media/event-loop.jpg" src="media/event-loop.mp4"></video>
           <i class="br tl"></i><i class="br tr"></i><i class="br bl"></i><i class="br brr"></i>
           <span class="rec-dot">REC</span>
         </div>
@@ -243,7 +244,7 @@
       </figure>
       <figure class="g-item">
         <div class="laptop">
-          <div class="lid"><video muted loop playsinline preload="none" poster="media/corporate.jpg" src="media/corporate.mp4"></video></div>
+          <div class="lid"><video muted loop playsinline preload="none" poster="media/corporate-loop.jpg" src="media/corporate-loop.mp4"></video></div>
           <div class="base"></div>
         </div>
         <figcaption><b><i class="sc">SC. 02</i>Corporate video</b>Company profiles, interviews and internal films that sound like people, not press releases.</figcaption>
@@ -278,23 +279,23 @@
    <article class="np-clip c-jackson" data-id="jackson"><i class="np-tape" style="--tr:-5deg"></i><div class="np-sheet">
     <p class="np-paper serif">The Zero Times<span>BUSINESS</span></p>
     <div class="np-lead-in">
-     <figure class="np-pic"><img src="media/jackson-toon.png" alt="" loading="lazy" decoding="async"><span class="np-no">N&ordm; 01</span></figure>
+     <figure class="np-pic"><img src="media/m/jackson-toon.webp" alt="" loading="lazy" decoding="async"><span class="np-no">N&ordm; 01</span></figure>
      <div class="np-copy"><small>MANAGING DIRECTOR</small><b>JACKSON</b><p class="np-body"></p></div>
     </div>
    </div></article>
    <article class="np-clip c-racheal" data-id="racheal"><div class="np-sheet">
     <p class="np-paper cond">ZERO DAILY<span>PEOPLE</span></p>
-    <figure class="np-pic"><img src="media/racheal-toon.png" alt="" loading="lazy" decoding="async"><span class="np-no">N&ordm; 02</span></figure>
+    <figure class="np-pic"><img src="media/m/racheal-toon.webp" alt="" loading="lazy" decoding="async"><span class="np-no">N&ordm; 02</span></figure>
     <b>RACHEAL</b><small>ACCOUNT DIRECTOR</small><p class="np-body"></p>
    </div></article>
    <article class="np-clip c-charlene" data-id="charlene"><i class="np-tape" style="--tr:6deg"></i><div class="np-sheet">
     <p class="np-paper wide">THE TABLE<span>IDEAS</span></p>
-    <figure class="np-pic"><img src="media/charlene-toon.png" alt="" loading="lazy" decoding="async"><span class="np-no">N&ordm; 03</span></figure>
+    <figure class="np-pic"><img src="media/m/charlene-toon.webp" alt="" loading="lazy" decoding="async"><span class="np-no">N&ordm; 03</span></figure>
     <b>CHARLENE</b><small>STRATEGY DIRECTOR</small><p class="np-body"></p>
    </div></article>
    <article class="np-clip c-tzeling" data-id="tzeling"><div class="np-sheet">
     <p class="np-paper serif">Te4m Weekly<span>ARTS</span></p>
-    <figure class="np-pic"><img src="media/tzeling-toon.png" alt="" loading="lazy" decoding="async"><span class="np-no">N&ordm; 04</span></figure>
+    <figure class="np-pic"><img src="media/m/tzeling-toon.webp" alt="" loading="lazy" decoding="async"><span class="np-no">N&ordm; 04</span></figure>
     <b>TZE LING</b><small>CREATIVE DIRECTOR</small><p class="np-body"></p>
    </div></article>
   </div>
@@ -303,16 +304,16 @@
   <div class="stage" id="stage">
     <!-- DOM order = seniority: Jackson, Racheal, Charlene, Tze Ling. Visual position set in CSS. -->
     <button class="person p-jackson" data-id="jackson" aria-describedby="bio">
-      <canvas class="toon"></canvas><img class="real" src="media/jackson-real.png" alt="Jackson Wong, Managing Director">
+      <canvas class="toon"></canvas><img class="real" alt="Jackson Wong, Managing Director">
     </button>
     <button class="person p-racheal" data-id="racheal" aria-describedby="bio">
-      <canvas class="toon"></canvas><img class="real" src="media/racheal-real.png" alt="Racheal, Account Director">
+      <canvas class="toon"></canvas><img class="real" alt="Racheal, Account Director">
     </button>
     <button class="person p-charlene" data-id="charlene" aria-describedby="bio">
-      <canvas class="toon"></canvas><img class="real" src="media/charlene-real.png" alt="Charlene, Strategy Director">
+      <canvas class="toon"></canvas><img class="real" alt="Charlene, Strategy Director">
     </button>
     <button class="person p-tzeling" data-id="tzeling" aria-describedby="bio">
-      <canvas class="toon"></canvas><img class="real" src="media/tzeling-real.png" alt="Tze Ling, Creative Director">
+      <canvas class="toon"></canvas><img class="real" alt="Tze Ling, Creative Director">
     </button>
   </div>
 

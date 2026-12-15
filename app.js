@@ -175,7 +175,9 @@
       if (p !== s._cover) {
         // as the next page starts up over "remembered", the word stays on the eye
         if (s.id === "about" && p > .02 && p < .5 && (s._cover || 0) <= .02) afterimage();
+        const hid = p >= 1 !== (s._cover || 0) >= 1;
         s._cover = p;
+        if (hid) { $$("video", s).forEach(syncVideo); if (s.id === "about") filmsSync(); }   // wholly under the next page: its videos and its film stop (and start again when it shows)
         let sh = shades.get(s);
         if (!sh) { sh = document.createElement("i"); sh.className = "page-shade"; sh.setAttribute("aria-hidden", "true"); s.appendChild(sh); shades.set(s, sh); }
         sh.style.opacity = (p * .62).toFixed(3);
@@ -183,6 +185,19 @@
           s.style.transformOrigin = `50% ${(H / 2 - viewTop(s)).toFixed(1)}px`;
           s.style.transform = `scale(${(1 - .07 * p).toFixed(4)})`;
         } else { s.style.transform = ""; s.style.transformOrigin = ""; }
+      }
+    });
+    /* A page two deep (the page over it is itself wholly covered) is put away: not drawn at all, so a phone isn't
+       holding every page you have scrolled past in memory. The page right under the top one stays, ready to show
+       the moment you scroll back. On phones its videos are let go of too, and picked up again when it returns. */
+    sections.forEach((s, i) => {
+      const away = !!sections[i + 1] && (sections[i + 1]._cover || 0) >= 1;
+      if (away === !!s._away) return;
+      s._away = away; s.classList.toggle("away", away);
+      if (!LITE.matches) return;
+      for (const v of $$("video", s)) {
+        if (away) { const u = v.getAttribute("src"); if (u) { v.pause(); v.dataset.src = u; v.removeAttribute("src"); v.load(); } }
+        else if (v.dataset.src) { v.setAttribute("src", v.dataset.src); delete v.dataset.src; syncVideo(v); }
       }
     });
   }
@@ -377,52 +392,39 @@
     });
     ln.replaceChildren(...out);
   }
-  /** light reel (phones): the same lottery, but in plain text. Each letter flicks through
-      random letters and lands, one after another along the line, by rewriting the line's
-      text a few times a second. No per-letter 3D drums: hundreds of those each become a
-      layer on iOS and make scrolling stutter. */
+  /** phones: no lottery for the words. The old ones lift away and fade, the new ones come up after them, a line
+      at a time down the page. (The numbers keep their flip: see flipTo.) A title keeps its underline, which glides
+      to the new word's width; only its letters change. */
   function reelLite(el, html, dir, base) {
     const lines = htmlLines(html);
     const set = () => el.replaceChildren(...lines.map((chars) => {
       const ln = document.createElement("span"); ln.className = "ln"; ln.textContent = chars.join(""); return ln;
     }));
     el.removeAttribute("aria-label");
-    if (!el._reel || !dir || reduced || el._lite !== true) { el._token = null; set(); el._reel = true; el._lite = true; return; }
+    if (!el._reel || !dir || reduced || el._lite !== true) {
+      el._token = null; el.getAnimations().forEach((x) => x.cancel());
+      set(); el._reel = true; el._lite = true; return;
+    }
+    const mid = !!el._token;                    // the last change is still on its way
+    if (!mid && [...el.children].map((l) => l.textContent).join("\n") === lines.map((l) => l.join("")).join("\n")) return;   // the same words: they stay
     const token = {}; el._token = token;
-    el.getAnimations().forEach((x) => x.cancel());
-    const old = [...el.children].map((ln) => [...ln.textContent]);
-    while (el.children.length < lines.length) { const ln = document.createElement("span"); ln.className = "ln"; el.append(ln); }
-    const plan = [...el.children].map((ln, j) => {
-      const to = lines[j] || [], from = old[j] || [], len = Math.max(to.length, from.length);
-      return { ln, to, from, len, at: Array.from({ length: len }, (_, i) => base * .6 + Math.min(i * 13, 380) + j * 40 + Math.random() * 50) };
-    });
-    if (el.classList.contains("u")) glideUnderline(el, lines);
-    const SPIN = 240, TICK = 55, end = Math.max(0, ...plan.flatMap((q) => q.at)) + 20;
-    let t0 = 0, lastTick = -1;
-    const frame = (now) => {
+    const title = el.classList.contains("u"), parts = () => (title ? [...el.children] : [el]), rise = dir * .45;
+    const come = () => {
       if (el._token !== token) return;
-      if (!t0) t0 = now;
-      const t = now - t0, tick = Math.floor(t / TICK);
-      if (tick !== lastTick) {                 // fresh letters ~18 times a second, not every frame
-        lastTick = tick;
-        for (const q of plan) {
-          let str = "";
-          for (let i = 0; i < q.len; i++) {
-            const to = q.to[i] ?? "", from = q.from[i] ?? "", at = q.at[i];
-            if (t >= at) str += to;
-            else if (t >= at - SPIN && (to.trim() || from.trim())) str += randLike(to.trim() ? to : from);
-            else str += from || (to ? " " : "");
-          }
-          q.ln.textContent = str;
-        }
-      }
-      if (t < end) { requestAnimationFrame(frame); return; }
+      el.getAnimations().forEach((x) => x.cancel());
       set();
+      parts().forEach((q, j) => q.animate([{ opacity: 0, transform: `translateY(${rise}em)` }, { opacity: 1, transform: "translateY(0)" }],
+        { duration: 460, delay: j * 60, easing: "cubic-bezier(.2,.7,.2,1)", fill: "backwards" }));
       if (el.closest(".head")) fitHeads();
       // the underline may still be gliding: let it arrive, then hand it back to the word
-      if (el.classList.contains("u")) setTimeout(() => { if (el._token === token) underlineRest(el); }, 800);
+      if (title) setTimeout(() => { if (el._token === token) underlineRest(el); }, 800);
+      setTimeout(() => { if (el._token === token) el._token = null; }, title ? 820 : 560);
     };
-    requestAnimationFrame(frame);
+    parts().forEach((q) => q.getAnimations().forEach((x) => x.cancel()));
+    if (title) glideUnderline(el, lines);
+    if (mid) { come(); return; }                // caught half way: straight to the new words
+    Promise.all(parts().map((q) => q.animate([{ opacity: 1, transform: "translateY(0)" }, { opacity: 0, transform: `translateY(${-rise}em)` }],
+      { duration: 180, delay: base * .3, easing: "ease-in", fill: "forwards" }).finished)).then(come).catch(() => {});
   }
   /** the underline under a title word slides from the old word's width to the new word's
       (the word itself is as wide as the longer of the two while its letters turn) */
@@ -609,11 +611,27 @@
   const pagerLinks = $$(".pager a", workStage);
   let wi = -1, statsShown = false, holdWork = false;   // holdWork: under a jump's wipe, keep the old client until uncovered
 
+  /* A video plays only while it can really be seen: on screen, on a page that no other page has come up over
+     (the pages stack, so one you have scrolled past is still "on screen" underneath), and on the first page only
+     in the step that is up; of the three brand film windows, only the one in front. Everything else is paused,
+     so a phone is never decoding films nobody is looking at. */
+  function wantVideo(v) {
+    if (v.dataset.vis !== "1" || !v.getAttribute("src")) return false;
+    const sec = v.closest("main > section");
+    if (sec && (sec._cover || 0) >= 1) return false;
+    const beat = v.closest(".beat");
+    if (beat) { if (!beat._on) return false; if (v.closest(".deck")) return v === deckVids[deckAt]; }
+    return true;
+  }
+  function syncVideo(v) { if (wantVideo(v)) { if (v.paused) v.play().catch(() => {}); } else if (!v.paused) v.pause(); }
+  // the two loops on the Other Work page: phones play the 640 px copies
+  if (LITE.matches) $$("#gallery video").forEach((v) => v.setAttribute("src", v.getAttribute("src").replace(/^media\//, "media/m/")));
   function setVideo(v, name) {
+    delete v.dataset.src;
     v.poster = `media/${name}.jpg`;
     // the phone mock-ups are ~90 px wide on a phone: play the 288 × 512 copies there
     v.src = LITE.matches ? `media/m/${name}.mp4` : `media/${name}.mp4`;
-    if (v.dataset.vis === "1") v.play().catch(() => {});
+    syncVideo(v);
   }
   async function swapPhone(fig, name, delay, dir) {
     const scr = $(".screen", fig);
@@ -751,6 +769,7 @@
   }) : [];
   function sizeFilms() {
     for (const f of films) {
+      if (f.anim) filmTake(f);                        // measured again: the loop hands it back once it has
       const n = f.F.frames.length, c = f.track.children;
       f.setW = c[n].offsetLeft - c[0].offsetLeft;     // one whole set, gaps included
       // the track must reach past the strip's far end by a whole set, or the wrap would show
@@ -764,16 +783,34 @@
   let filmKick = 0, filmY = scrollY;
   addEventListener("scroll", () => {
     const dy = Math.abs(scrollY - filmY); filmY = scrollY;
-    if (filmsOn && !reduced) filmKick = Math.min(4200, filmKick + dy * 2.4);
+    if (filmsOn && !reduced) { filmKick = Math.min(LITE.matches ? 2600 : 4200, filmKick + dy * 2.4); filmWake(); }
   }, { passive: true });
+  /* Phones: while a strip is only drifting, the drift is handed to the browser's own animation, which runs off the
+     page's thread and so stays even whatever else the page is doing (filmHand). A scroll, which gives the film its
+     push, takes it back for as long as the push lasts (filmTake). Both pick up exactly where the other left off. */
+  function filmHand(f, drift) {
+    const w = f.setW, dur = w / drift * 1000, ends = f.F.dir > 0 ? [-w, 0] : [0, -w];
+    f.aw = w; f.adur = dur;
+    f.anim = f.track.animate(ends.map((x) => ({ transform: `translate3d(${x}px, 0, 0)` })), { duration: dur, iterations: Infinity, easing: "linear" });
+    f.anim.currentTime = (f.F.dir > 0 ? (f.x + w) / w : -f.x / w) * dur;
+    if (!filmsOn) f.anim.pause();
+  }
+  function filmTake(f) {
+    const a = f.anim; f.anim = null;
+    const pr = ((((+a.currentTime || 0) % f.adur) + f.adur) % f.adur) / f.adur;
+    f.x = f.F.dir > 0 ? -f.aw + pr * f.aw : -pr * f.aw;
+    a.cancel();
+    f.track.style.transform = `translate3d(${f.x.toFixed(1)}px, 0, 0)`;
+  }
   function filmLoop(now) {
     filmRaf = 0;
     if (!filmT0) filmT0 = now;
     const dt = filmLast ? Math.min(.05, (now - filmLast) / 1000) : 0; filmLast = now;
     const drift = LITE.matches ? 22 : 30;
+    let live = false;                 // is there still something for this loop to move?
     for (const f of films) {
       const t = now - filmT0 - f.F.at;
-      if (t < 0) continue;
+      if (t < 0) { live = true; continue; }
       // shooting out: the strip unrolls across the page while its film races, then slows to a drift
       const p = reduced ? 1 : easeOut(clamp(t / 1150, 0, 1));
       if (!f.open) {
@@ -782,24 +819,34 @@
         if (p >= 1) { f.open = true; f.el.style.clipPath = "none"; }
       }
       if (!f.settled && t > 1500) { f.settled = true; f.el.classList.add("settled"); }
-      const v = reduced ? 0 : (drift + 2200 * Math.exp(-t / 360) + filmKick) * f.F.dir;
+      const push = 2200 * Math.exp(-t / 360) + filmKick;
+      if (LITE.matches && !reduced && f.open && f.settled && f.setW && push < 3) { if (!f.anim) filmHand(f, drift); continue; }
+      if (f.anim) filmTake(f);
+      if (!reduced) live = true;
+      const v = reduced ? 0 : (drift + push) * f.F.dir;
       if (f.setW) {
         f.x = (f.x + v * dt) % f.setW;
         if (f.x > 0) f.x -= f.setW;            // always between one set to the left and none
         f.track.style.transform = `translate3d(${f.x.toFixed(1)}px, 0, 0)`;
       }
     }
-    filmKick *= Math.exp(-dt * 3.2);
-    if (filmsOn) filmRaf = requestAnimationFrame(filmLoop);
+    filmKick *= Math.exp(-dt * (LITE.matches ? 4.5 : 3.2));
+    if (filmsOn && live) filmRaf = requestAnimationFrame(filmLoop);
   }
-  let filmsOn = false;
+  // the film runs only while its page can be seen: on screen, and not under the page after it
+  let filmsOn = false, filmsSeen = false;
+  function filmWake() { if (filmsOn && !filmRaf) { filmLast = 0; filmRaf = requestAnimationFrame(filmLoop); } }
+  function filmsSync() {
+    const on = filmsSeen && ($("#about")._cover || 0) < 1;
+    if (on === filmsOn) return;
+    filmsOn = on;
+    for (const f of films) if (f.anim) { if (on) f.anim.play(); else f.anim.pause(); }
+    filmWake();
+  }
   if (films.length) {
     sizeFilms();
-    addEventListener("resize", sizeFilms);
-    new IntersectionObserver(([en]) => {
-      filmsOn = en.isIntersecting;
-      if (filmsOn && !filmRaf) { filmLast = 0; filmRaf = requestAnimationFrame(filmLoop); }
-    }).observe($("#about"));
+    addEventListener("resize", () => { sizeFilms(); filmWake(); });
+    new IntersectionObserver(([en]) => { filmsSeen = en.isIntersecting; filmsSync(); }).observe($("#about"));
   }
 
   /* ---------------------------------------------------------
@@ -912,50 +959,121 @@
   if (zInf) { infDraw(0); zInf.classList.add("drawn"); }
 
   /* BRAND FILMS: three windows, one each for company profiles, interviews and brand stories, stacked like open
-     windows. The one in front plays; when it ends the next comes forward, and its strap is lit.
-     Pointing at a strap brings its window forward and keeps it there. Clicking does nothing. */
+     windows. The one in front plays; when it ends the next comes forward, and its strap is lit. Pointing at a
+     strap brings its window forward and keeps it there. A finger (or the mouse) dragged sideways turns the stack
+     with it, and a tap on a window at the back brings that one forward.
+     dkP is how far the stack has turned, in windows (a whole number: one of them is square in front); window k is
+     in slot (k - dkP), 0 being the front. Where a window is drawn comes from that alone (deckDraw). Between the
+     last slot and the front it goes the long way round: it swings out below the others, and is on top of them
+     only on the near side of that swing, so it never cuts through them. */
   const deck = $(".deck"), deckWins = deck ? $$(".scr", deck) : [], deckVids = deckWins.map((w) => $("video", w));
   const ltBox = $(".lt"), ltRows = $$(".lt-row");
-  const DECK_T = ["translate(0%, 0%) scale(1)", "translate(10%, -12%) scale(.94)", "translate(20%, -24%) scale(.88)"];   // the slots, as in style.css
-  let deckAt = 0, ltHold = -1;
-  const deckLive = () => !!(deck && deck.closest(".beat")._on);
+  // the slots, as in style.css [x %, y %, scale]; where the swing takes a window, and how far round the swing that is
+  const DECK_S = [[0, 0, 1], [10, -12, .94], [20, -24, .88]], DECK_OUT = [-7, 13, .97], DECK_ROT = -3.5, DECK_TURN = .58;
+  let deckAt = 0, ltHold = -1, dkP = 0, dkTo = 0, dkRaf = 0, dkDrag = null;
+  const wrap = (a, n) => ((a % n) + n) % n;
+  function deckDraw() {
+    const n = deckWins.length, mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+    deckWins.forEach((w, k) => {
+      const s = wrap(k - dkP, n);
+      let q, rot = 0, z, dim;
+      if (s <= n - 1) {                       // from one slot to the next one back
+        const i = Math.min(n - 2, Math.floor(s));
+        q = mix(DECK_S[i], DECK_S[i + 1], s - i); z = Math.round((n - s) * 10); dim = 1 - .2 * s;
+      } else {                                // round from the back to the front, by way of the swing
+        const u = s - (n - 1);
+        if (u < DECK_TURN) { const t = u / DECK_TURN; q = mix(DECK_S[n - 1], DECK_OUT, t); rot = DECK_ROT * t; z = 1; }
+        else { const t = (u - DECK_TURN) / (1 - DECK_TURN); q = mix(DECK_OUT, DECK_S[0], t); rot = DECK_ROT * (1 - t); z = (n + 1) * 10; }
+        dim = 1 - .2 * (n - 1) * (1 - u);
+      }
+      w.style.transform = `translate(${q[0].toFixed(2)}%, ${q[1].toFixed(2)}%) rotate(${rot.toFixed(2)}deg) scale(${q[2].toFixed(4)})`;
+      w.style.zIndex = z;
+      deckVids[k].style.opacity = dim.toFixed(3);
+      w.dataset.slot = wrap(k - Math.round(dkP), n);
+    });
+  }
   function deckPlay() {
     const v = deckVids[deckAt];
     if (!v) return;
     v._n = 0;
     try { v.currentTime = 0; } catch (e) {}
-    if (deckLive()) v.play().catch(() => {});
+    syncVideo(v);
   }
+  /** turn the stack to `to`; soft: ease in as well as out (when it moves by itself) */
+  function deckTurn(to, ms, soft) {
+    cancelAnimationFrame(dkRaf); dkTo = to;
+    const at = wrap(to, deckWins.length);
+    ltRows.forEach((r, k) => r.classList.toggle("lit", k === at));
+    if (at !== deckAt) { deckVids[deckAt].pause(); deckAt = at; deckPlay(); }
+    if (reduced || !ms) { dkP = to; deckDraw(); return; }
+    const from = dkP, t0 = performance.now();
+    const step = (now) => {
+      const t = clamp((now - t0) / ms, 0, 1);
+      dkP = from + (to - from) * (soft ? easeInOut(t) : easeOut(t)); deckDraw();
+      if (t < 1) dkRaf = requestAnimationFrame(step);
+    };
+    dkRaf = requestAnimationFrame(step);
+  }
+  /** bring window i to the front, the short way round */
   function deckGo(i, quiet) {
     if (!deck) return;
-    ltRows.forEach((r, k) => r.classList.toggle("lit", k === i));
-    if (i === deckAt) return;
     const n = deckWins.length;
-    deckVids[deckAt].pause();
-    deckWins.forEach((w, k) => {
-      const was = +w.dataset.slot, now = (k - i + n) % n;
-      w.dataset.slot = now;
-      // the window that was in front swings out of the way before it goes behind the others
-      if (was === 0 && !quiet && !reduced && w.animate) {
-        w.animate([{ transform: DECK_T[0] }, { transform: "translate(-7%, 13%) rotate(-3.5deg) scale(.97)", offset: .42 }, { transform: DECK_T[now] }],
-          { duration: 620, easing: "cubic-bezier(.4, 0, .2, 1)" });
-      }
-    });
-    deckAt = i;
-    deckPlay();
+    ltRows.forEach((r, k) => r.classList.toggle("lit", k === i));
+    let d = wrap(i - Math.round(dkTo), n);
+    if (d > n / 2) d -= n;
+    if (d) deckTurn(dkTo + d, quiet ? 0 : 640, true);
   }
   deckVids.forEach((v, k) => v.addEventListener("ended", () => {
     if (k !== deckAt) return;
     v._n = (v._n || 0) + 1;
-    // while a strap is pointed at, its window stays; and a short clip runs twice before the next takes over
-    if (ltHold >= 0 || v._n * (v.duration || 3) < 3) { try { v.currentTime = 0; } catch (e) {} v.play().catch(() => {}); }
+    // while a strap is pointed at (or the stack is held), its window stays; and a short clip runs twice before the next takes over
+    if (ltHold >= 0 || dkDrag || v._n * (v.duration || 3) < 3) { try { v.currentTime = 0; } catch (e) {} v.play().catch(() => {}); }
     else deckGo((deckAt + 1) % deckWins.length);
   }));
   ltRows.forEach((row, i) => {
     row.addEventListener("pointerenter", (e) => { if (e.pointerType !== "mouse" || !deck) return; ltHold = i; ltBox.classList.add("synced"); deckGo(i); });
     row.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") ltHold = -1; });
   });
-  if (deck) deckGo(0);
+  if (deck) {
+    deck.classList.add("live");   // from here the script places the windows, frame by frame
+    deckDraw(); deckGo(0);
+    const drop = (to, ms) => { dkDrag = null; deck.classList.remove("drag"); deckTurn(to, ms); };
+    deck.addEventListener("dragstart", (e) => e.preventDefault());
+    deck.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      dkDrag = { x: e.clientX, y: e.clientY, win: e.target.closest(".scr"), id: e.pointerId, p: dkP, to: dkTo, w: deck.offsetWidth * .55 || 1, way: 0 };
+    });
+    addEventListener("pointermove", (e) => {
+      const d = dkDrag;
+      if (!d || e.pointerId !== d.id) return;
+      const dx = e.clientX - d.x, dy = e.clientY - d.y;
+      if (!d.way) {
+        if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+        d.way = Math.abs(dx) > Math.abs(dy) ? 1 : -1;
+        if (d.way > 0) { cancelAnimationFrame(dkRaf); d.p = dkP; deck.classList.add("drag"); }
+      }
+      if (d.way < 0) return;                 // up or down: that is the page being scrolled
+      dkP = d.p - dx / d.w; deckDraw();      // the stack turns with the finger
+    });
+    addEventListener("pointerup", (e) => {
+      const d = dkDrag;
+      if (!d || e.pointerId !== d.id) return;
+      const dx = e.clientX - d.x;
+      if (d.way > 0) {
+        let to = Math.round(dkP);
+        if (to === d.to && Math.abs(dx) > 34) to += dx < 0 ? 1 : -1;   // a short flick still turns it one on
+        drop(to, 520);
+      } else {
+        dkDrag = null;
+        if (!d.way && d.win && +d.win.dataset.slot) deckGo(deckWins.indexOf(d.win));   // a tap on one at the back
+      }
+    });
+    addEventListener("pointercancel", (e) => {
+      const d = dkDrag;
+      if (!d || e.pointerId !== d.id) return;
+      if (d.way > 0) drop(Math.round(dkP), 420); else dkDrag = null;
+    });
+  }
 
   /* SOCIAL CONTENT: the three phones stand on a ring seen from the front, and it turns: by itself every few seconds,
      either way; under a finger dragged sideways; or to a phone at the back when that one is tapped. RING is their
@@ -1132,8 +1250,7 @@
       const on = a > .15;
       if (on !== !!el._on) {
         el._on = on;
-        $$("video", el).forEach((v) => { if (on && !v.closest(".deck")) v.play().catch(() => {}); else v.pause(); });
-        if (on && deck && el.contains(deck)) deckVids[deckAt].play().catch(() => {});   // of the three windows, only the one in front
+        $$("video", el).forEach(syncVideo);
       }
       // the key word is underlined as you arrive on its step
       const bu = $(".bu", el);
@@ -2137,12 +2254,7 @@
      Videos: play only while on screen
      --------------------------------------------------------- */
   const vio = new IntersectionObserver((entries) => {
-    for (const en of entries) {
-      const v = en.target;
-      v.dataset.vis = en.isIntersecting ? "1" : "0";
-      if (en.isIntersecting && v.src) v.play().catch(() => {});
-      else v.pause();
-    }
+    for (const en of entries) { en.target.dataset.vis = en.isIntersecting ? "1" : "0"; syncVideo(en.target); }
   }, { threshold: .35 });
   $$("video").forEach((v) => vio.observe(v));
 
@@ -2168,6 +2280,8 @@
     img: $(".real", btn), canvas: $(".toon", btn),
     mask: null, mw: 0, mh: 0,
   }));
+  // the photos: phones take the WebP copies (same size, a tenth of the weight)
+  people.forEach((p) => { p.img.src = LITE.matches ? `media/m/${p.id}-real.webp` : `media/${p.id}-real.png`; });
   // hit-test order: front-most first
   const byDepth = () => [...people].sort((a, b) => (+getComputedStyle(b.btn).zIndex) - (+getComputedStyle(a.btn).zIndex));
 
@@ -2191,13 +2305,20 @@
   }
   const loaded = (im) => im.complete && im.naturalWidth ? Promise.resolve(im)
     : new Promise((res, rej) => { im.addEventListener("load", () => res(im), { once: true }); im.addEventListener("error", rej, { once: true }); });
-  people.forEach((p) => {
-    const toon = new Image();
-    toon.src = `media/${p.id}-toon.png`;
-    Promise.all([loaded(p.img), loaded(toon)])
-      .then(() => { drawToon(p, toon); if (stepsMode) layoutTeam(); })   // now we know where their hair starts
-      .catch((e) => console.warn("cartoon failed", p.id, e));
-  });
+  /* The cartoons are only seen in the one-row layout (wide screens). An upright phone shows one person at a time,
+     as their photo, so there they are never fetched (1.2 to 1.6 MB each); layoutTeam asks for them when the row is up. */
+  let toonsAsked = false;
+  function loadToons() {
+    if (toonsAsked) return;
+    toonsAsked = true;
+    people.forEach((p) => {
+      const toon = new Image();
+      toon.src = `media/${p.id}-toon.png`;
+      Promise.all([loaded(p.img), loaded(toon)])
+        .then(() => { drawToon(p, toon); if (stepsMode) layoutTeam(); })   // now we know where their hair starts
+        .catch((e) => console.warn("cartoon failed", p.id, e));
+    });
+  }
 
   function personAt(cx, cy) {
     for (const p of byDepth()) {
@@ -2239,6 +2360,8 @@
     charlene: { x: 51,   h: 135.5, b: -78.6, z: 3, vis: [.42, 1], xTight: 45.5, slot: 2 },
     tzeling:  { x: 87.7, h: 71,    b: -9.7,  z: 2, vis: [0, 1], slot: 3 },
   } };
+  // until a cartoon is drawn its canvas is already the cartoon's shape, so each person's box is the right width
+  people.forEach((p) => { p.canvas.width = Math.round(900 * TOON_ASPECT[p.id]); p.canvas.height = 900; });
   const STEP_ORDER = ["jackson", "racheal", "charlene", "tzeling"];   // who steps up first
   const STEPS = STEP_ORDER.length + 1;                                 // + the front page, first
   /** fit the row into a W × H stage; returns px boxes and the face scale */
@@ -2468,7 +2591,7 @@
       }
     }
     if (stepsMode) { solo = soloBoxes(TEAM_ROW, W, H); fitWho(); layoutPaper(); applyStep(true); }
-    else { putBoxes(rowBoxes); if (focused) requestAnimationFrame(() => placeBio(focused, true)); }
+    else { loadToons(); putBoxes(rowBoxes); if (focused) requestAnimationFrame(() => placeBio(focused, true)); }
   }
 
   /** steps mode: which screen of the page we are on */
@@ -2511,6 +2634,7 @@
     const bx = solo.find((b) => b.id === p.id), f = FACE[p.id];
     S.tx = bx.x + (f[0] - .5) * bx.h * TOON_ASPECT[p.id];
     S.ty = pin.clientHeight - bx.b - bx.h + f[1] * bx.h;
+    S.x = S.tx; S.y = S.ty; S.dirty = true;   // everyone stands under the lamp here: the beam has nowhere to swing to
     setFocus(lit ? p : null);
     placeDesc(p);
   }
@@ -2584,6 +2708,8 @@
     const w0 = 9;
     const pts = [[sx - w0, sy], [sx + w0, sy], [xR, sy + end], [xL, sy + end]]
       .map((p) => p.map((n) => n.toFixed(1)).join(",")).join(" ");
+    if (pts === S.pts) return;                       // the same beam: nothing to redraw (its soft edge is costly on a phone)
+    S.pts = pts;
     $("#beamMask").setAttribute("points", pts);
     $("#beamHaze").setAttribute("points", pts);
     const grad = $("#beamGrad");
@@ -2727,6 +2853,17 @@
       const P = "perspective(1100px) ";
       clips().forEach((c, k) => {
         const r = rotOf(c), side = k % 2 ? 1 : -1;
+        // phones: the same fall, without the blur and the moving shadow (a phone redraws a changing filter by hand, every frame)
+        if (LITE.matches) {
+          c.animate([
+            { transform: `${P}translate3d(${side * 6}%, -10%, 620px) rotateX(${20 + k * 3}deg) rotateY(${side * 9}deg) rotate(${r - side * 14}deg)`, opacity: 0, easing: "cubic-bezier(.5,0,.85,.5)" },
+            { offset: .16, opacity: 1 },
+            { offset: .66, transform: `${P}translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) rotate(${r * .6}deg)`, easing: "cubic-bezier(.2,.7,.3,1)" },
+            { offset: .8, transform: `${P}translate3d(0, -1%, 24px) rotateX(-3deg) rotateY(0deg) rotate(${r * 1.25}deg)`, easing: "cubic-bezier(.5,0,.6,1)" },
+            { transform: `${P}translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) rotate(${r}deg)`, opacity: 1 },
+          ], { duration: 900, delay: k * 150, fill: "backwards" });
+          return;
+        }
         c.animate([
           { transform: `${P}translate3d(${side * 6}%, -10%, 620px) rotateX(${20 + k * 3}deg) rotateY(${side * 9}deg) rotate(${r - side * 14}deg)`,
             opacity: 0, filter: "drop-shadow(0 40px 30px rgba(0,0,0,.08)) blur(6px)", easing: "cubic-bezier(.5,0,.85,.5)" },
