@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zero Creation · We start from zero. Every time.</title>
+<meta name="description" content="Zero Creation is a creative agency in Kuala Lumpur. Social content, brand films and event videos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<script>
+  // theme picker (localhost only): pick up the last choice before anything is drawn
+  try { const t = localStorage.getItem("zc-theme"); if (t && t !== "teal") document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<!-- the Y2K letters of CREATIVE: each in its own face, and only those eight letters are fetched -->
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Bungee+Shade&family=Silkscreen:wght@700&family=Shrikhand&family=Rubik+Mono+One&family=Monoton&family=Lilita+One&text=CREATIVE&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&text=justahnc%20&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&text=abrief%20&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ TOP BAR ============ -->
+<header class="topbar" id="topbar">
+  <a class="brand" href="#about" data-nav>ZERO<span>·</span>CREATION</a>
+  <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mainNav" aria-label="Menu"><i></i><i></i><i></i></button>
+  <nav class="nav" id="mainNav" aria-label="Main">
+    <a href="#about" data-nav data-group="about">Who we are</a>
+    <div class="nav-drop">
+      <a href="#clients" data-nav data-group="clients" aria-haspopup="true">Our clients</a>
+      <div class="drop" aria-label="Our clients">
+        <div class="drop-in">
+          <a href="#work-zeekr" data-nav><i>01</i><b>Zeekr</b><small>Malaysia</small></a>
+          <a href="#work-kinzo" data-nav><i>02</i><b>Kinzo Land</b><small>Malaysia</small></a>
+          <a href="#work-fit" data-nav><i>03</i><b>Fit Metrics</b><small>Malaysia</small></a>
+          <a href="#work-mega" data-nav><i>04</i><b>Megahome</b><small>Malaysia</small></a>
+          <a href="#clients" data-nav class="drop-all">All clients<span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </div>
+    <a href="#gallery" data-nav data-group="gallery">Gallery</a>
+    <a href="#team" data-nav data-group="team">Who's on the table</a>
+    <a href="#contact" data-nav data-group="contact">Get in touch</a>
+  </nav>
+</header>
+
+<main id="main">
+
+<!-- ============ 1 · WHO WE ARE ============ -->
+<section class="slide paper beats" style="--n:6" id="about" data-group="about" data-label="Zero Creation">
+ <!-- six screens tall and pinned: the title first, then each scroll tells one thing about us:
+      who we are, each kind of work we make, and why it works -->
+ <div class="spin-pin about-pin">
+  <div class="frame" aria-hidden="true"><b class="c tl"></b><b class="c tr"></b><b class="c bl"></b><b class="c br"></b></div>
+
+  <div class="beat-stage">
+    <div class="hero beat" data-beat="0">
+    <!-- who this is, first: the Zero Creation mark (its lens cap rolls in) and the name -->
+    <div class="brand-lock">
+      <div class="brand-mark" role="img" aria-label="Zero Creation"><i class="bm-word"></i><i class="bm-cap"></i></div>
+      <p class="brand-name rv" style="--d:1.2s">ZERO<span>·</span>CREATION</p>
+    </div>
+    <h1 class="hero-title" aria-label="We start from zero. Every time.">
+      <span class="line serif" aria-hidden="true"><span class="rv" style="--d:1.45s">WE</span> <span class="rv" style="--d:1.57s">START</span></span>
+      <span class="line" aria-hidden="true"><span class="serif rv" style="--d:1.75s">FROM</span> <span class="u bold hollow rv" style="--d:1.9s;--u:0" data-u="1">ZER<span class="z0 z-inf"><span class="zg">0</span><svg class="inf" viewBox="-90 -50 180 100" aria-hidden="true"><defs><mask id="infMask" maskUnits="userSpaceOnUse" x="-90" y="-50" width="180" height="100"><path class="inf-o" fill="#fff"/><path class="inf-i" fill="#000"/></mask></defs><rect x="-90" y="-50" width="180" height="100" mask="url(#infMask)"/></svg></span>.</span></span>
+      <span class="line serif" aria-hidden="true"><span class="rv" style="--d:2.05s">EVERY</span> <span class="rv" style="--d:2.15s">TIME.</span></span>
+    </h1>
+    <p class="tagline rv" style="--d:2.6s">Zero Creation, <span class="inf-w">Infinite</span> Stories</p>
+    </div>
+
+    <!-- one sentence, told a screen at a time: a creative agency in Kuala Lumpur, making social
+         content, brand films and event videos, for brands that want to be remembered -->
+    <div class="beat beat-who" data-beat="1">
+      <h2 class="beat-head" aria-label="A creative agency from Kuala Lumpur, Malaysia."><span class="who-a serif wa" aria-hidden="true">A</span><span class="who-l2" aria-hidden="true"><span class="y2k"><b class="y y1" style="--i:0;--r:-7deg">C</b><b class="y y2" style="--i:1;--r:5deg">R</b><b class="y y3" style="--i:2;--r:-3deg">E</b><b class="y y4" style="--i:3;--r:6deg">A</b><b class="y y5" style="--i:4;--r:-5deg">T</b><b class="y y6" style="--i:5;--r:3deg">I</b><b class="y y7" style="--i:6;--r:-6deg">V</b><b class="y y8" style="--i:7;--r:4deg">E</b></span> <span class="bu" aria-hidden="true" data-t="AGENCY"><span class="g" style="--i:0">A</span><span class="g" style="--i:1">G</span><span class="g" style="--i:2">E</span><span class="g" style="--i:3">N</span><span class="g" style="--i:4">C</span><span class="g" style="--i:5">Y</span></span></span><span class="who-from" aria-hidden="true"><span class="serif wf">FROM</span><span class="ag-dot"></span></span></h2>
+      <!-- after FROM, a map pin: when the map moves it flies off to point at Malaysia,
+           then at Kuala Lumpur, and comes back once the city is up -->
+      <span class="kl-flag" aria-hidden="true"><i class="kl-ring"></i><svg viewBox="0 0 40 56"><path d="M20 55C20 55 2 34 2 20a18 18 0 0 1 36 0c0 14-18 35-18 35Z"/><path class="kl-shade" d="M20 2a18 18 0 0 1 18 18c0 14-18 35-18 35Z"/><circle cx="20" cy="20" r="7.2"/></svg></span>
+      <!-- where we are, as a small aside: the map closes in from the world to Malaysia to
+           Kuala Lumpur by itself, the city's skyline rises, and then it says so -->
+      <div class="kl-wrap">  <!-- the place names sit over the map, but outside its soft-edged mask -->
+      <div class="kl-map" id="klMap" role="img" aria-label="We are from Kuala Lumpur, Malaysia">
+        <div class="kl-sky" aria-hidden="true"><svg class="sk-svg" viewBox="500 100 600 500" preserveAspectRatio="xMidYMax meet"><g class="sk-l sk-b"><path d="M-60 600V392H6V600ZM-28.5 392V366H-25.5V392ZM7 600V311L57 293V600ZM75 600V323H87V301H112V323H124V600ZM126 600V341L199 323V600ZM201 600V340L282 322V600ZM300 600V373H353V600ZM371 600V283H420V600ZM421 600V419H481V600ZM485 600V341L549 323V600ZM552 600V352H634V600ZM639 600V282H691V600ZM697 600V406H766V600ZM768 600V415H850V600ZM865 600V294H954V600ZM964 600V281H1039V600ZM1050 600V367H1115V600ZM1122 600V305H1134V283H1161V305H1173V600ZM1188 600V338H1204V316H1239V338H1255V600ZM1257 600V299H1310V600ZM1282.0 299V273H1285.0V299ZM1320 600V305H1375V600ZM1377 600V288H1471V600ZM1481 600V341H1548V600ZM1566 600V413H1641V600ZM1649 600V432L1725 414V600Z"/></g><g class="sk-l sk-m"><path d="M-40 600V418H-23V396H13V418H30V600ZM36 600V505H92V600ZM97 600V481H141V600ZM144 600V477H196V600ZM202 600V401L261 383V600ZM268 600V439H327V600ZM340 600V439H401V600ZM406 600V469L464 451V600ZM466 600V451H509V600ZM509 600V486H525V464H558V486H574V600ZM574 600V403H617V600ZM626 600V429H696V600ZM707 600V497H773V600ZM786 600V410H855V600ZM819.0 410V384H822.0V410ZM861 600V387H901V600ZM901 600V493H947V600ZM954 600V482H998V600ZM974.5 482V456H977.5V482ZM998 600V510H1038V600ZM1046 600V417H1086V600ZM1087 600V432L1134 414V600ZM1138 600V417H1194V600ZM1195 600V391H1260V600ZM1264 600V492L1303 474V600ZM1308 600V388H1358V600ZM1360 600V527H1376V505H1411V527H1427V600ZM1435 600V473H1492V600ZM1506 600V434H1541V600ZM1554 600V444H1593V600ZM1607 600V419H1651V600Z"/></g><g class="sk-l sk-f sk-t" style="--i:0"><path d="M545 600Q610 578 675 600ZM603 592L605.5 400H614.5L617 592ZM598 400C586 398 583 386 589 381L588 376H632L631 381C637 386 634 398 622 400ZM603 376V366H617V376ZM603 366Q610 356 617 366ZM609 362V287H611V362Z"/></g><g class="sk-l sk-f sk-t" style="--i:1"><path d="M696 600V452H700V428H704V412H708V400H712V391H715V382L718.5 360L720 280L721.5 360L725 382V391H728V400H732V412H736V428H740V452H744V600ZM766 600V452H770V428H774V412H778V400H782V391H785V382L788.5 360L790 280L791.5 360L795 382V391H798V400H802V412H806V428H810V452H814V600ZM744 478H766V484H744ZM755 484L744 522L747 523L755 490L763 523L766 522Z"/></g><g class="sk-l sk-f sk-t" style="--i:2"><path d="M877 600L880 312L930 290L933 600Z"/></g><g class="sk-l sk-f sk-t" style="--i:3"><path d="M979 600L983 470L990 330L998 205L1010 186L1022 205L1030 330L1037 470L1041 600ZM1008.5 186L1010 120L1011.5 186Z"/></g><g class="sk-l sk-f sk-fr"><path d="M-30 600V518H-15V496H15V518H30V600ZM31 600V530H69V600ZM74 600V535H114V600ZM116 600V557H143V600ZM146 600V536H188V600ZM190 600V516H244V600ZM246 600V550L277 532V600ZM280 600V539H289V517H309V539H318V600ZM322 600V499H348V600ZM350 600V494L381 476V600ZM384 600V499H422V600ZM425 600V549H472V600ZM477 600V501H528V600ZM501.0 501V475H504.0V501ZM528 600V539H564V600ZM564 600V541H599V600ZM600 600V566L656 548V600ZM660 600V570H694V600ZM699 600V562H731V600ZM737 600V591H746V569H766V591H775V600ZM777 600V555H791V533H821V555H835V600ZM839 600V567H891V600ZM893 600V533H948V600ZM952 600V562H1004V600ZM1008 600V558H1066V600ZM1070 600V559L1096 541V600ZM1099 600V507L1132 489V600ZM1137 600V493H1196V600ZM1202 600V507L1234 489V600ZM1235 600V555H1278V600ZM1282 600V507L1336 489V600ZM1336 600V519H1390V600ZM1394 600V535H1452V600ZM1455 600V492H1513V600ZM1517 600V471H1558V600ZM1560 600V535H1621V600ZM1622 600V545H1674V600ZM1646.5 545V519H1649.5V545Z"/></g><g class="sk-l sk-lines"><path d="M712 600V452M728 600V452M782 600V452M798 600V452M905 600V300M880 360L930 338M880 410L930 388M1010 600V186M983 470L1010 505L1037 470M990 330L1010 370L1030 330M998 205L1010 240L1022 205"/></g></svg></div>
+      </div>
+      <p class="kl-say" aria-hidden="true"><span class="say-kl"><span>Kuala Lumpur,&nbsp;</span></span><span class="say-my">Malaysia</span></p>
+      </div>
+    </div>
+
+    <!-- what we make: a step each, with the work itself playing beside it, uncropped -->
+    <div class="beat beat-svc" data-beat="2">
+      <div class="svc-text">
+        <span class="svc-kick serif">WE MAKE</span>
+        <h3 class="svc-title" aria-label="Social content"><span class="soc" aria-hidden="true">Social<i class="soc-badge">1</i></span><br><span aria-hidden="true">content</span></h3>
+        <p class="svc-say soc-say"><span class="say-sr">For TikTok, Instagram, Meta and LinkedIn.</span>
+          <span class="sf" aria-hidden="true"><svg class="sf-br" viewBox="0 0 34 72" preserveAspectRatio="none"><path class="sf-trunk" d="M17 0V58" pathLength="1"/><path style="--f:0.224" d="M17 13.0C17 18.5 8.8 19.5 1.7 19.5" pathLength="1"/><path style="--f:0.483" d="M17 28.0C17 33.5 25.2 34.5 32.3 34.5" pathLength="1"/><path style="--f:0.741" d="M17 43.0C17 48.5 8.8 49.5 1.7 49.5" pathLength="1"/><path style="--f:1.000" d="M17 58.0C17 63.5 25.2 64.5 32.3 64.5" pathLength="1"/></svg><b style="--i:0;--f:0.224">TikTok</b><b style="--i:1;--f:0.483">Instagram</b><b style="--i:2;--f:0.741">Meta</b><b style="--i:3;--f:1.000">LinkedIn</b></span></p>
+      </div>
+      <!-- each phone wears the app it is made for: reels on the left, short video in the middle, the professional feed on the right.
+           The icons are drawn here (not the apps' own marks) and shared by all three -->
+      <div class="beat-media phones" aria-hidden="true">
+        <svg class="ui-defs" aria-hidden="true" width="0" height="0"><defs><path id="ui-heart" d="M12 20.5S3.5 15.4 3.5 9.2C3.5 6.3 5.7 4.3 8.2 4.3c1.6 0 3 .8 3.8 2.1.8-1.3 2.2-2.1 3.8-2.1 2.5 0 4.7 2 4.7 4.9 0 6.2-8.5 11.3-8.5 11.3z"/><path id="ui-bubble" d="M12 4c4.7 0 8.5 3.1 8.5 7s-3.8 7-8.5 7c-.9 0-1.8-.1-2.6-.3L5 19.5l1-3.3C4.5 14.9 3.5 13 3.5 11c0-3.9 3.8-7 8.5-7z"/><path id="ui-mark" d="M6.5 4h11v16.5L12 16.5l-5.5 4z"/><path id="ui-share" d="M13.5 5l7 6.5-7 6.5v-4c-5 0-8 1.5-10 5 0-6 3.5-10 10-10.5z"/><path id="ui-plane" d="M21 3.5L10.5 13.5M21 3.5l-6.5 17-4-7-7-3.5z"/><path id="ui-repost" d="M7 7h9.5a2 2 0 012 2v5m0 0l-2.5-2.5M18.5 14l2.5-2.5M17 17H7.5a2 2 0 01-2-2v-5m0 0L3 12.5M5.5 10L8 12.5"/><path id="ui-home" d="M4 11l8-7 8 7v9h-5.5v-5.5h-5V20H4z"/><path id="ui-search" d="M10.5 4a6.5 6.5 0 110 13 6.5 6.5 0 010-13zM15.5 15.5L20 20"/><path id="ui-user" d="M12 4.5a3.5 3.5 0 110 7 3.5 3.5 0 010-7zM5 20c.5-4 3.3-6 7-6s6.5 2 7 6"/><path id="ui-users" d="M9 5a3 3 0 110 6 3 3 0 010-6zM3 19c.4-3.4 2.7-5 6-5s5.6 1.6 6 5M16 6a2.6 2.6 0 110 5.2M17 14c2.3.4 3.7 1.9 4 5"/><path id="ui-inbox" d="M4 5.5h16v11H13l-4 3.5v-3.5H4z"/><path id="ui-post" d="M5 5h14v14H5zM12 8.5v7M8.5 12h7"/><path id="ui-bell" d="M12 4a5 5 0 015 5v4l1.5 3h-13L7 13V9a5 5 0 015-5zM10 19a2 2 0 004 0"/><path id="ui-case" d="M4 8h16v11H4zM9 8V5.5h6V8M4 13h16"/><path id="ui-thumb" d="M8 10.5l3.5-6c1.5 0 2.3 1 2 2.5l-.6 3H18c1 0 1.7.9 1.5 1.9l-1 5.5c-.2.9-.9 1.6-1.9 1.6H8zM4 10.5h4V19H4z"/><path id="ui-camera" d="M4 8h3.5L9 6h6l1.5 2H20v10.5H4zM12 10a3.2 3.2 0 110 6.4 3.2 3.2 0 010-6.4z"/><path id="ui-dots" d="M6 12h.01M12 12h.01M18 12h.01"/><path id="ui-note" d="M9 17.5V6l10-2v11.5M9 17.5a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0zM19 15.5a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"/><path id="ui-clap" d="M4.5 4.5h15v15h-15zM4.5 9h15M9 4.5l2.5 4.5M14 4.5l2.5 4.5M10.5 12l4 2.3-4 2.3z"/></defs></svg>
+        <figure class="ph ph-a" data-s="-1"><video muted loop playsinline preload="none" poster="media/about/social-kinzo.jpg" src="media/about/social-kinzo.mp4"></video><div class="ui ui-v ui-ig"><div class="ui-sb"><b>1:20</b><i class="ui-di"></i><svg viewBox="0 0 66 14"><rect x="0" y="9" width="3" height="4" rx=".8"/><rect x="4.5" y="6.8" width="3" height="6.2" rx=".8"/><rect x="9" y="4.4" width="3" height="8.6" rx=".8"/><rect x="13.5" y="2" width="3" height="11" rx=".8"/><path d="M33 12.6l-7-7.7a10.4 10.4 0 0114 0z"/><rect x="44.6" y="1.6" width="18" height="10.8" rx="3.3" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.1"/><rect x="46.3" y="3.3" width="14.6" height="7.4" rx="1.9"/><rect x="63.6" y="5" width="1.5" height="4" rx=".7"/></svg></div><div class="ui-top"><b>Reels</b><svg viewBox="0 0 24 24" class="ui-find"><use href="#ui-camera"/></svg></div><div class="ui-rail"><span><svg viewBox="0 0 24 24"><use href="#ui-heart"/></svg>12.6K</span><span><svg viewBox="0 0 24 24"><use href="#ui-bubble"/></svg>384</span><span><svg viewBox="0 0 24 24"><use href="#ui-repost"/></svg>216</span><span><svg viewBox="0 0 24 24"><use href="#ui-plane"/></svg>1,092</span><svg viewBox="0 0 24 24" class="ui-more"><use href="#ui-dots"/></svg><i class="ui-sq"></i></div><div class="ui-cap"><b><i class="ui-av"></i>zer0_creation<u>Following</u></b><p>Make every brand worth watching.</p><small><svg viewBox="0 0 24 24"><use href="#ui-note"/></svg>zer0_creation · Original audio</small></div><div class="ui-nav"><svg viewBox="0 0 24 24" class="f"><use href="#ui-home"/></svg><svg viewBox="0 0 24 24"><use href="#ui-clap"/></svg><svg viewBox="0 0 24 24"><use href="#ui-plane"/></svg><svg viewBox="0 0 24 24"><use href="#ui-search"/></svg><i class="ui-av"></i></div><i class="ui-hi"></i></div></figure>
+        <figure class="ph ph-c" data-s="1"><video muted loop playsinline preload="none" poster="media/about/social-mega.jpg" src="media/about/social-mega.mp4"></video><div class="ui ui-li"><div class="ui-sb"><b>1:20</b><i class="ui-di"></i><svg viewBox="0 0 66 14"><rect x="0" y="9" width="3" height="4" rx=".8"/><rect x="4.5" y="6.8" width="3" height="6.2" rx=".8"/><rect x="9" y="4.4" width="3" height="8.6" rx=".8"/><rect x="13.5" y="2" width="3" height="11" rx=".8"/><path d="M33 12.6l-7-7.7a10.4 10.4 0 0114 0z"/><rect x="44.6" y="1.6" width="18" height="10.8" rx="3.3" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.1"/><rect x="46.3" y="3.3" width="14.6" height="7.4" rx="1.9"/><rect x="63.6" y="5" width="1.5" height="4" rx=".7"/></svg></div><div class="li-top"><div class="li-bar"><i class="ui-av"></i><span><svg viewBox="0 0 24 24"><use href="#ui-search"/></svg>Search</span><svg viewBox="0 0 24 24"><use href="#ui-inbox"/></svg></div><div class="li-post"><i class="li-logo"></i><div><b>Zero Creation</b><small>1,284 followers</small><small>2h · Edited</small></div><em>&#10003; Following</em></div><p>Different industries, one rule: make every brand worth watching.</p></div><div class="li-gap"></div><div class="li-bot"><div class="li-react"><span><i class="r1"></i><i class="r2"></i><i class="r3"></i>312</span><span>48 comments · 21 reposts</span></div><div class="li-act"><span><svg viewBox="0 0 24 24"><use href="#ui-thumb"/></svg>Like</span><span><svg viewBox="0 0 24 24"><use href="#ui-bubble"/></svg>Comment</span><span><svg viewBox="0 0 24 24"><use href="#ui-repost"/></svg>Repost</span><span><svg viewBox="0 0 24 24"><use href="#ui-plane"/></svg>Send</span></div><div class="li-nav"><span class="on"><svg viewBox="0 0 24 24" class="f"><use href="#ui-home"/></svg>Home</span><span><svg viewBox="0 0 24 24"><use href="#ui-users"/></svg>My Network</span><span><svg viewBox="0 0 24 24"><use href="#ui-post"/></svg>Post</span><span><svg viewBox="0 0 24 24"><use href="#ui-bell"/></svg>Notifications</span><span><svg viewBox="0 0 24 24"><use href="#ui-case"/></svg>Jobs</span></div></div><i class="ui-hi"></i></div></figure>
+        <figure class="ph ph-b" data-s="0"><video muted loop playsinline preload="none" poster="media/about/social-zeekr.jpg" src="media/about/social-zeekr.mp4"></video><div class="ui ui-v ui-tt"><div class="ui-sb"><b>1:20</b><i class="ui-di"></i><svg viewBox="0 0 66 14"><rect x="0" y="9" width="3" height="4" rx=".8"/><rect x="4.5" y="6.8" width="3" height="6.2" rx=".8"/><rect x="9" y="4.4" width="3" height="8.6" rx=".8"/><rect x="13.5" y="2" width="3" height="11" rx=".8"/><path d="M33 12.6l-7-7.7a10.4 10.4 0 0114 0z"/><rect x="44.6" y="1.6" width="18" height="10.8" rx="3.3" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.1"/><rect x="46.3" y="3.3" width="14.6" height="7.4" rx="1.9"/><rect x="63.6" y="5" width="1.5" height="4" rx=".7"/></svg></div><div class="ui-top"><span>Following</span><span class="on">For You</span><svg viewBox="0 0 24 24" class="ui-find"><use href="#ui-search"/></svg></div><div class="ui-rail"><i class="ui-av"><b>&#10003;</b></i><span><svg viewBox="0 0 24 24" class="f red"><use href="#ui-heart"/></svg>48.2K</span><span><svg viewBox="0 0 24 24" class="f"><use href="#ui-bubble"/></svg>1,204</span><span><svg viewBox="0 0 24 24" class="f"><use href="#ui-mark"/></svg>5,318</span><span><svg viewBox="0 0 24 24" class="f"><use href="#ui-share"/></svg>2,960</span><i class="ui-disc"></i></div><div class="ui-cap"><b>@zer0_creation</b><p>We start from zero. Every time. <em>#zerocreation #fyp</em></p><small><svg viewBox="0 0 24 24"><use href="#ui-note"/></svg>original sound - zer0_creation</small></div><div class="ui-nav"><span><svg viewBox="0 0 24 24" class="f"><use href="#ui-home"/></svg>Home</span><span><svg viewBox="0 0 24 24"><use href="#ui-users"/></svg>Friends</span><i class="ui-plus">+</i><span><svg viewBox="0 0 24 24"><use href="#ui-inbox"/></svg>Inbox</span><span><svg viewBox="0 0 24 24"><use href="#ui-user"/></svg>Profile</span></div><i class="ui-hi"></i></div></figure>
+      </div>
+    </div>
+
+    <div class="beat beat-svc" data-beat="3">
+      <div class="svc-text">
+        <span class="svc-kick serif">WE MAKE</span>
+        <h3 class="svc-title" aria-label="Brand films"><span aria-hidden="true">Brand</span><br><span class="film-w" aria-hidden="true"><span class="film-in"><b>F</b><b>I</b><b>L</b><b>M</b><b>S</b></span></span></h3>
+        <p class="svc-say lt-say"><span class="say-sr">Company profiles, interviews and brand stories.</span>
+          <span class="lt" aria-hidden="true"><span class="lt-row" style="--i:0"><i></i><b>Company profiles</b></span><span class="lt-row" style="--i:1"><i></i><b>Interviews</b></span><span class="lt-row" style="--i:2"><i></i><b>Brand stories</b></span></span></p>
+      </div>
+      <div class="beat-media wide" aria-hidden="true">
+        <div class="deck"><figure class="scr" data-slot="0"><video muted playsinline preload="none" poster="media/about/brand-profile.jpg" src="media/about/brand-profile.mp4"></video></figure><figure class="scr" data-slot="1"><video muted playsinline preload="none" poster="media/about/brand-interview.jpg" src="media/about/brand-interview.mp4"></video></figure><figure class="scr" data-slot="2"><video muted playsinline preload="none" poster="media/about/brand-story.jpg" src="media/about/brand-story.mp4"></video></figure></div>
+      </div>
+    </div>
+
+    <div class="beat beat-svc" data-beat="4">
+      <div class="svc-text">
+        <span class="svc-kick serif">WE SHOOT</span>
+        <h3 class="svc-title" aria-label="Event videos"><span aria-hidden="true">Event</span><br><span class="vid" aria-hidden="true">Vide<i class="rec-o"></i>s<span class="tc">00:00:00:00</span></span></h3>
+        <p class="svc-say ev-say"><span class="say-sr">Launches, shows and expos, edited the same day if you need it.</span>
+          <span class="ev-1" aria-hidden="true"><i style="--i:0">Launches,</i> <i style="--i:1">shows,</i> <i style="--i:2">expos.</i></span>
+          <span class="ev-2" aria-hidden="true">Edited <b class="stamp">same day</b> if you need it.</span></p>
+      </div>
+      <div class="beat-media wide" aria-hidden="true">
+        <figure class="scr"><video muted loop playsinline preload="none" poster="media/about/event-drums.jpg" src="media/about/event-drums.mp4"></video><span class="rec-tag">REC</span></figure>
+      </div>
+    </div>
+
+    <div class="beat beat-why" data-beat="5">
+      <h2 class="beat-head"><span class="serif">FOR BRANDS THAT WANT TO BE</span> <span class="bu">REMEMBERED,</span></h2>
+      <p class="beat-sub">not just seen.<svg class="ticks" viewBox="0 0 30 16" aria-hidden="true"><path d="M1.5 8.5l5 5L17 2.5" pathLength="1"/><path d="M12.5 8.5l5 5L28 2.5" pathLength="1"/></svg></p>
+    </div>
+  </div>
+
+  <!-- film strips of past work: each shoots across the page, then drifts on behind the words -->
+  <div class="films" id="films" aria-hidden="true"></div>
+ </div>
+</section>
+
+<!-- ============ 2 · OUR CLIENTS (two screens tall: the first scroll turns the globe, the next one moves on) ============ -->
+<section class="slide paper spin" id="clients" data-group="clients" data-label="Zero Creation">
+ <div class="spin-pin">
+  <!-- a slowly turning globe of stars with Zero Creation at its heart: the stars round the
+       back pass behind the mark, the ones round the front pass in front of it. Each client
+       is a dot on the globe with its logo. Scrolling on opens the globe out over the page. -->
+  <div class="sky" id="sky">
+    <canvas class="sky-back" aria-hidden="true"></canvas>
+    <a class="globe-core" href="#about" data-nav aria-label="Zero Creation"><i class="zc-mark"></i></a>
+    <canvas class="sky-front" aria-hidden="true"></canvas>
+    <ul class="globe-nodes">
+      <li class="node" data-logo data-lat="18" data-lon="0"><a href="#work-zeekr" data-nav><img src="media/logo-zeekr.png" alt="ZEEKR"></a><span>Zeekr</span></li>
+      <li class="node" data-logo data-lat="-22" data-lon="72"><a href="#work-kinzo" data-nav><img src="media/logo-kinzo.png" alt="Kinzo Land"></a><span>Kinzo Land</span></li>
+      <li class="node" data-logo data-lat="30" data-lon="144"><a href="#work-fit" data-nav><img src="media/logo-fitmetrics.png" alt="Fit Metrics" class="mult"></a><span>Fit Metrics</span></li>
+      <li class="node" data-logo data-lat="-14" data-lon="216"><a href="#work-mega" data-nav><img src="media/logo-megahome.png" alt="Megahome Expo"></a><span>Megahome</span></li>
+      <li class="node slot" id="slot" data-lat="26" data-lon="288"><a href="#contact" data-nav aria-label="Your logo here — get in touch"><span class="slot-text" id="slotText"></span></a></li>
+    </ul>
+  </div>
+  <div class="frame" aria-hidden="true"><b class="c tl"></b><b class="c tr"></b><b class="c bl"></b><b class="c br"></b></div>
+  <div class="wrap clients-wrap">
+    <div class="clients-copy">
+      <h2 class="head">
+        <span class="u bold no-u" data-u="1" style="--u:1">MAKE YOUR BRAND</span><br>
+        <span class="u bold no-u" data-u="2" style="--u:1"><span class="hl">WORTH WATCHING.</span></span>
+      </h2>
+    </div>
+
+    <!-- where the globe sits at first; the globe itself is drawn over the whole page (#sky) -->
+    <div class="globe" id="globe" aria-hidden="true"></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ 3–6 · OUR WORK (one sticky stage; the copy rolls between clients as you scroll) ============ -->
+<section class="work-wrap" id="work" data-group="clients" data-label="Zero Creation">
+  <span class="work-anchor" id="work-zeekr" style="top:0"></span>
+  <span class="work-anchor" id="work-kinzo" style="top:100vh;top:100dvh"></span>
+  <span class="work-anchor" id="work-fit" style="top:200vh;top:200dvh"></span>
+  <span class="work-anchor" id="work-mega" style="top:300vh;top:300dvh"></span>
+
+  <div class="slide paper work-stage" id="workStage">
+    <div class="work-dark" aria-hidden="true"></div>
+    <div class="frame" aria-hidden="true"><b class="c tl"></b><b class="c tr"></b><b class="c bl"></b><b class="c br"></b></div>
+    <div class="wrap split">
+      <div class="copycol">
+        <h2 class="head"><span class="u bold reel" data-k="l1" style="--u:1"></span><br><span class="u bold reel" data-k="l2" style="--u:1"></span></h2>
+        <p class="kicker reel" data-k="kicker"></p>
+        <h3>The brief</h3>
+        <p class="reel" data-k="brief"></p>
+        <h3>What we did</h3>
+        <p class="reel" data-k="did"></p>
+        <div class="stats" id="stats">
+          <div class="stat"><span class="flip"></span><span class="reel label"></span></div>
+          <div class="stat"><span class="flip"></span><span class="reel label"></span></div>
+          <div class="stat"><span class="flip"></span><span class="reel label"></span></div>
+        </div>
+      </div>
+      <div class="phonecol">
+        <!-- the client's logo, over the videos we made for them; it turns over with the phones -->
+        <p class="client-mark"><span class="cm" role="img"></span></p>
+        <div class="phones show">
+          <figure class="phone"><div class="screen"><video muted loop playsinline preload="none"></video></div></figure>
+          <figure class="phone"><div class="screen"><video muted loop playsinline preload="none"></video></div></figure>
+          <figure class="phone"><div class="screen"><video muted loop playsinline preload="none"></video></div></figure>
+        </div>
+      </div>
+    </div>
+    <nav class="pager" aria-label="Clients">
+      <a href="#work-zeekr" data-nav>01<span>Zeekr</span></a>
+      <a href="#work-kinzo" data-nav>02<span>Kinzo Land</span></a>
+      <a href="#work-fit" data-nav>03<span>Fit Metrics</span></a>
+      <a href="#work-mega" data-nav>04<span>Megahome</span></a>
+    </nav>
+  </div>
+</section>
+
+<!-- ============ 7 · GALLERY ============ -->
+<section class="slide paper" id="gallery" data-group="gallery" data-label="Zero Creation">
+  <div class="frame" aria-hidden="true"><b class="c tl"></b><b class="c tr"></b><b class="c bl"></b><b class="c br"></b></div>
+  <div class="wrap">
+    <h2 class="head"><span class="u bold no-u" data-u="1" style="--u:1">ALSO ON OUR</span><br><span class="u bold no-u" data-u="2" style="--u:1"><span class="hl">CALL SHEET.</span></span></h2>
+    <!-- the page is laid out as the call sheet it says it is -->
+    <dl class="callsheet" aria-hidden="true">
+      <div class="cs-top"><dt>Call sheet</dt><dd class="cs-date"></dd></div>
+      <div><dt>Production</dt><dd>Zero Creation</dd></div>
+      <div><dt>Location</dt><dd>Kuala Lumpur, MY</dd></div>
+      <div><dt>Scenes</dt><dd>01 Event &middot; 02 Corporate</dd></div>
+    </dl>
+    <div class="gallery">
+      <figure class="g-item">
+        <div class="rec">
+          <video muted loop playsinline preload="none" poster="media/event.jpg" src="media/event.mp4"></video>
+          <i class="br tl"></i><i class="br tr"></i><i class="br bl"></i><i class="br brr"></i>
+          <span class="rec-dot">REC</span>
+        </div>
+        <figcaption><b><i class="sc">SC. 01</i>Event shooting</b>Launches, conferences and performances, covered from first guest to last toast. Full highlight film in 14 working days.</figcaption>
+      </figure>
+      <figure class="g-item">
+        <div class="laptop">
+          <div class="lid"><video muted loop playsinline preload="none" poster="media/corporate.jpg" src="media/corporate.mp4"></video></div>
+          <div class="base"></div>
+        </div>
+        <figcaption><b><i class="sc">SC. 02</i>Corporate video</b>Company profiles, interviews and internal films that sound like people, not press releases.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 8 · WHO'S ON THE TABLE ============ -->
+<section class="slide team" id="team" data-group="team" data-label="Zero Creation">
+ <!-- everything sits on one layer: the page itself on wide screens; on portrait
+      screens the page grows five screens tall and this layer stays pinned -->
+ <div class="team-pin" id="teamPin">
+  <div class="frame" aria-hidden="true"><b class="c tl"></b><b class="c tr"></b><b class="c bl"></b><b class="c br"></b></div>
+  <h2 class="team-head" aria-label="Small team. Big dreams.">
+    <span class="u bold" data-u="1" aria-hidden="true" style="--u:1">SMALL TE<span class="four">4</span>M.</span>
+  </h2>
+  <!-- giant title on the back layer, behind the team -->
+  <div class="dreams" id="dreams" aria-hidden="true"><div class="dreams-in"><span>BIG</span><span class="hl">DREAMS.</span></div></div>
+  <!-- phones: the first screen is a collage of newspaper clippings, one per story -->
+  <div class="np-drop" id="npDrop">
+  <div class="news" id="news">
+   <div class="np-clip c-front"><div class="np-sheet">
+    <header class="np-mast">
+     <div class="np-ear l"><b>EST.</b>2024<br>MALAYSIA</div>
+     <p class="np-title">Small Te<span class="four">4</span>m.</p>
+     <div class="np-ear r"><b>FREE</b>TEAM<br>EDITION</div>
+    </header>
+    <div class="np-date"><span>VOL. I &middot; No. 01</span><span class="np-today">SATURDAY, 20 JANUARY 2024</span><span>ZERO CREATION</span></div>
+    <h3 class="np-head"><span>BIG DREAMS.</span></h3>
+   </div></div>
+   <article class="np-clip c-jackson" data-id="jackson"><i class="np-tape" style="--tr:-5deg"></i><div class="np-sheet">
+    <p class="np-paper serif">The Zero Times<span>BUSINESS</span></p>
+    <div class="np-lead-in">
+     <figure class="np-pic"><img src="media/jackson-toon.png" alt="" loading="lazy" decoding="async"><span class="np-no">N&ordm; 01</span></figure>
+     <div class="np-copy"><small>MANAGING DIRECTOR</small><b>JACKSON</b><p class="np-body"></p></div>
+    </div>
+   </div></article>
+   <article class="np-clip c-racheal" data-id="racheal"><div class="np-sheet">
+    <p class="np-paper cond">ZERO DAILY<span>PEOPLE</span></p>
+    <figure class="np-pic"><img src="media/racheal-toon.png" alt="" loading="lazy" decoding="async"><span class="np-no">N&ordm; 02</span></figure>
+    <b>RACHEAL</b><small>ACCOUNT DIRECTOR</small><p class="np-body"></p>
+   </div></article>
+   <article class="np-clip c-charlene" data-id="charlene"><i class="np-tape" style="--tr:6deg"></i><div class="np-sheet">
+    <p class="np-paper wide">THE TABLE<span>IDEAS</span></p>
+    <figure class="np-pic"><img src="media/charlene-toon.png" alt="" loading="lazy" decoding="async"><span class="np-no">N&ordm; 03</span></figure>
+    <b>CHARLENE</b><small>STRATEGY DIRECTOR</small><p class="np-body"></p>
+   </div></article>
+   <article class="np-clip c-tzeling" data-id="tzeling"><div class="np-sheet">
+    <p class="np-paper serif">Te4m Weekly<span>ARTS</span></p>
+    <figure class="np-pic"><img src="media/tzeling-toon.png" alt="" loading="lazy" decoding="async"><span class="np-no">N&ordm; 04</span></figure>
+    <b>TZE LING</b><small>CREATIVE DIRECTOR</small><p class="np-body"></p>
+   </div></article>
+  </div>
+  </div>
+
+  <div class="stage" id="stage">
+    <!-- DOM order = seniority: Jackson, Racheal, Charlene, Tze Ling. Visual position set in CSS. -->
+    <button class="person p-jackson" data-id="jackson" aria-describedby="bio">
+      <canvas class="toon"></canvas><img class="real" src="media/jackson-real.png" alt="Jackson Wong, Managing Director">
+    </button>
+    <button class="person p-racheal" data-id="racheal" aria-describedby="bio">
+      <canvas class="toon"></canvas><img class="real" src="media/racheal-real.png" alt="Racheal, Account Director">
+    </button>
+    <button class="person p-charlene" data-id="charlene" aria-describedby="bio">
+      <canvas class="toon"></canvas><img class="real" src="media/charlene-real.png" alt="Charlene, Strategy Director">
+    </button>
+    <button class="person p-tzeling" data-id="tzeling" aria-describedby="bio">
+      <canvas class="toon"></canvas><img class="real" src="media/tzeling-real.png" alt="Tze Ling, Creative Director">
+    </button>
+  </div>
+
+  <svg class="spot" id="spot" aria-hidden="true">
+    <defs>
+      <filter id="spotBlur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="26"/></filter>
+      <mask id="spotMask" maskUnits="userSpaceOnUse">
+        <rect id="spotMaskBg" fill="#fff"/>
+        <g filter="url(#spotBlur)">
+          <polygon id="beamMask" fill="#000"/>
+        </g>
+      </mask>
+      <linearGradient id="beamGrad" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#efdfcb" stop-opacity=".5"/>
+        <stop offset="1" stop-color="#efdfcb" stop-opacity=".16"/>
+      </linearGradient>
+    </defs>
+    <rect id="spotDark" fill="#261710" fill-opacity=".58" mask="url(#spotMask)"/>
+    <polygon id="beamHaze" fill="url(#beamGrad)"/>
+    <circle id="lamp" r="7" fill="#efdfcb"/>
+  </svg>
+
+  <aside class="bio" id="bio" role="status" aria-live="polite">
+    <p class="bio-role"></p>
+    <h3 class="bio-name"></h3>
+    <p class="bio-text"></p>
+  </aside>
+  <div class="team-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+ </div>
+</section>
+
+<!-- ============ 9 · GET IN TOUCH ============ -->
+<section class="slide paper" id="contact" data-group="contact" data-label="You">
+  <div class="frame" aria-hidden="true"><b class="c tl"></b><b class="c tr"></b><b class="c bl"></b><b class="c br"></b></div>
+  <div class="hero">
+    <h2 class="hero-title" aria-label="Let's start from zero.">
+      <span class="line serif" aria-hidden="true">LET'S START</span>
+      <span class="line" aria-hidden="true"><span class="serif">FRO<span class="fm">M</span></span> <span class="u bold zer0" data-u="1" style="--u:1"><svg class="zline" aria-hidden="true"><path class="fl"/><path class="fk"/><path class="ff"/><path class="fh"/></svg><span class="zr"></span><span class="z0 reel-0"><svg class="reel" viewBox="0 0 100 100" aria-hidden="true"><defs><mask id="reelHoles" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><path d="M55.09 26.04L60.38 16.05A35.5 35.5 0 0 0 39.62 16.05L44.91 26.04A24.5 24.5 0 0 1 55.09 26.04ZM73.30 42.43L84.59 42.01A35.5 35.5 0 0 0 74.21 24.04L68.21 33.61A24.5 24.5 0 0 1 73.30 42.43ZM68.21 66.39L74.21 75.96A35.5 35.5 0 0 0 84.59 57.99L73.30 57.57A24.5 24.5 0 0 1 68.21 66.39ZM44.91 73.96L39.62 83.95A35.5 35.5 0 0 0 60.38 83.95L55.09 73.96A24.5 24.5 0 0 1 44.91 73.96ZM26.70 57.57L15.41 57.99A35.5 35.5 0 0 0 25.79 75.96L31.79 66.39A24.5 24.5 0 0 1 26.70 57.57ZM31.79 33.61L25.79 24.04A35.5 35.5 0 0 0 15.41 42.01L26.70 42.43A24.5 24.5 0 0 1 31.79 33.61Z" fill="#000" stroke="#000" stroke-width="7" stroke-linejoin="round"/><circle cx="50" cy="50" r="8.5" fill="#000"/></mask></defs><circle class="bk" cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="48" mask="url(#reelHoles)"/></svg></span></span></span>
+    </h2>
+    <p class="tagline tri">Got <span class="t-brief">a brief</span>, <span class="t-half" data-t="a half-formed idea">a half-formed idea</span> or <span class="t-hunch">just a hunch<svg viewBox="0 0 120 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2 7c9-6 13 5 22 0s13-6 22-1 14 5 23 0 14-5 23 0 13 4 26-2" pathLength="1"/></svg></span>? Tell us about it</p>
+    <div class="contacts">
+      <div><small><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3.8 6.5l8.2 6.5 8.2-6.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>Email</small><a class="ct" href="mailto:yenchee1129@gmail.com"><span class="t">yenchee1129@gmail.com</span></a></div>
+      <div><small><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>Instagram</small><a class="ct ig" href="https://instagram.com/zer0_creation" target="_blank" rel="noopener"><span class="t">@zer0_creation</span></a></div>
+      <div><small><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5l1.3-4.6A8.5 8.5 0 1 1 8.2 19.3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.5-2-1-1 1c-1-.4-2.6-2-3-3l1-1-1-2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>WhatsApp</small><a class="ct wa" href="https://wa.me/60129123818" target="_blank" rel="noopener"><span class="t">+60 12 912 3818</span></a></div>
+    </div>
+    <div class="actions">
+      <button class="btn" type="button" id="startBtn" aria-haspopup="dialog" aria-controls="startDlg">Start a Project</button>
+    </div>
+  </div>
+  <p class="copy">© 2026 Zero Creation · Kuala Lumpur</p>
+</section>
+
+<!-- Start a project: a name and what they'd like to make, then straight into WhatsApp
+     with the message already written -->
+<dialog class="start-dlg" id="startDlg" aria-labelledby="startTitle">
+  <form class="start-form" id="startForm" novalidate>
+    <button class="start-x" type="button" id="startClose" aria-label="Close">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+    <p class="start-kicker">Start a Project</p>
+    <h3 class="start-title" id="startTitle">Tell us a little. <br>We'll pick it up on WhatsApp.</h3>
+    <label class="fld">
+      <span class="fld-l">Your name</span>
+      <input name="name" id="startName" type="text" autocomplete="name" maxlength="60" placeholder="Aisyah" required>
+    </label>
+    <label class="fld">
+      <span class="fld-l">I would like to…</span>
+      <textarea name="need" id="startNeed" rows="3" maxlength="400" placeholder="make a launch video for our new product" required></textarea>
+    </label>
+    <p class="start-err" id="startErr" role="alert"></p>
+    <div class="start-msg" aria-live="polite">
+      <small>Your message</small>
+      <p id="startMsg"></p>
+    </div>
+    <button class="btn start-go" type="submit">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5l1.3-4.6A8.5 8.5 0 1 1 8.2 19.3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.5-2-1-1 1c-1-.4-2.6-2-3-3l1-1-1-2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+      Connect
+    </button>
+  </form>
+</dialog>
+
+</main>
+
+<!-- ============ THE GUIDE CURSOR ============ -->
+<div class="theme-pick" id="themePick" role="group" aria-label="Colour theme">
+  <button type="button" class="sw-teal" data-theme="teal" title="Teal" aria-label="Teal theme"></button>
+  <button type="button" class="sw-brown" data-theme="brown" title="Brown" aria-label="Brown theme"></button>
+</div>
+<div class="guide" id="guide" aria-hidden="true">
+  <svg class="guide-arrow" viewBox="0 0 40 46"><path d="M3 3 L3 37 L12.5 28.5 L19 43 L26 40 L19.5 25.5 L33 25.5 Z" fill="#efdfcb" stroke="#261710" stroke-width="3" stroke-linejoin="round"/></svg>
+  <i class="guide-cap"></i>
+  <span class="guide-tag" id="guideTag">Zero Creation</span>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
