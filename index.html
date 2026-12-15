@@ -1,16 +1,19 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="brown">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Zero Creation · We start from zero. Every time.</title>
 <meta name="description" content="Zero Creation is a creative agency in Kuala Lumpur. Social content, brand films and event videos.">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <script>
-  // theme picker (localhost only): pick up the last choice before anything is drawn
-  try { const t = localStorage.getItem("zc-theme"); if (t && t !== "teal") document.documentElement.dataset.theme = t; } catch (e) {}
+  // the site is in the brown theme (data-theme on <html>). Theme picker (localhost only): pick up the last choice before anything is drawn
+  try { if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || /[?&]themes\b/.test(location.search)) { const t = localStorage.getItem("zc-theme-2"); if (t === "teal") delete document.documentElement.dataset.theme; else if (t) document.documentElement.dataset.theme = t; } } catch (e) {}
 </script>
 <!-- the Y2K letters of CREATIVE: each in its own face, and only those eight letters are fetched -->
 <link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Bungee+Shade&family=Silkscreen:wght@700&family=Shrikhand&family=Rubik+Mono+One&family=Monoton&family=Lilita+One&text=CREATIVE&display=swap" rel="stylesheet">

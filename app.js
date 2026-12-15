@@ -2852,7 +2852,7 @@
 })();
 
 /* Theme picker: only on localhost (or with ?themes in the address), to compare colour
-   schemes while designing. The choice is remembered; teal is the default. */
+   schemes while designing. The choice is remembered; brown is the site's theme (data-theme on <html>). */
 (() => {
   const pick = document.getElementById("themePick");
   if (!pick) return;
@@ -2863,7 +2863,7 @@
   btns.forEach((b) => b.addEventListener("click", () => {
     const t = b.dataset.theme;
     if (t === "teal") delete root.dataset.theme; else root.dataset.theme = t;
-    try { localStorage.setItem("zc-theme", t); } catch (e) {}
+    try { localStorage.setItem("zc-theme-2", t); } catch (e) {}
     mark();
   }));
   mark();
