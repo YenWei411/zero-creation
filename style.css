@@ -744,6 +744,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .clients-wrap { display: flex; flex-direction: column; align-items: center; gap: clamp(8px, 2vh, 24px); }
 .clients-copy { text-align: center; }
 #clients .head { font-size: clamp(36px, 4.4vw, 68px); }
+.clients-kick { display: block; margin: 0 0 .28em; font-size: clamp(17px, 1.9vw, 30px); line-height: 1; transform-origin: center bottom; }
 #clients .sub { margin-top: 12px; }
 /* the line under the title, said big. DIFFERENT, and out of its end pop "backgrounds," and
    "audiences"; then THE SAME RULE, and out of RULE drops "make it worth watching",
@@ -806,7 +807,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 @media (min-width: 861px) {
   .clients-wrap { max-width: 1600px; width: 100%; gap: clamp(10px, 2.4vh, 28px); }
   #clients .head { font-size: clamp(38px, 4.2vw, 72px); line-height: .98; }
-  .clients-wrap .globe { width: min(60vw, calc(100vh - var(--bar-h) - 330px)); width: min(60vw, calc(100dvh - var(--bar-h) - 330px)); }
+  .clients-wrap .globe { width: min(60vw, calc(100vh - var(--bar-h) - 366px)); width: min(60vw, calc(100dvh - var(--bar-h) - 366px)); }
 }
 .globe {
   position: relative; justify-self: center; aspect-ratio: 1; pointer-events: none;
