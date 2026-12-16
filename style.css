@@ -240,6 +240,10 @@ html.rubber.at-end, html.rubber.at-end body { overscroll-behavior-y: none; }   /
 .frame .bl { left: -11px; bottom: -11px; } .frame .br { right: -11px; bottom: -11px; }
 
 .copy { position: absolute; z-index: 2; right: var(--edge); bottom: 18px; transform: translateY(50%); font-size: 12px; margin: 0; color: var(--mid-2); }
+/* the footer: who holds the copyright, then where to find them. One line where there is room for it; on a phone
+   the name over the address, in the middle */
+.copy span { white-space: nowrap; }
+.copy-at::before { content: "\00b7\00a0\00a0"; }
 .wrap { position: relative; z-index: 2; width: 100%; max-width: 1240px; margin: 0 auto; }
 
 /* ================= THE "u" WORDS: the key words, bold with a teal underline ================= */
@@ -1179,7 +1183,7 @@ p.reel, .stat .reel { display: block; }
 /* phones: on its way up from Other Work the team page is invisible; it appears once
    it has arrived, as its clippings fall */
 .team.steps { transition: opacity .22s; }
-.team.steps.arriving { opacity: 0; will-change: opacity; }   /* waiting under the page: drawn ahead all the same, so it is ready the moment it is wanted */
+.team.steps.arriving { opacity: 0; }
 /* while it lands its picture is held still on the screen, as the page itself comes up: by the browser where it
    can tie that to the scroll (app.js gives the page --a0/--a1, the stretch of scroll in which it comes up), so
    the picture doesn't shake against a scroll the script only hears about a frame or two late */
@@ -1307,7 +1311,11 @@ p.reel, .stat .reel { display: block; }
      page frame, 22px in) are the limit: everything stays inside them. */
   .slide { padding-left: 36px; padding-right: 36px; padding-top: calc(var(--bar-h) + 40px); }
   :root { --edge: 36px; }
-  .copy { font-size: 11px; }
+  .copy { font-size: 11px; left: var(--edge); bottom: 12px; transform: none; text-align: center; line-height: 1.45; text-wrap: balance; }
+  .copy span { white-space: normal; }
+  .copy-at { display: block; }
+  .copy-at::before { content: none; }
+  @media (max-width: 380px) { .copy { font-size: 10px; left: 24px; right: 24px; } }   /* narrow phones: still two lines */
   .actions { flex-direction: column; align-items: center; gap: 8px; margin-top: 24px; }
   .btn { height: 44px; min-width: 200px; justify-content: center; }
   .head { font-size: clamp(32px, 10.4vw, 44px); }

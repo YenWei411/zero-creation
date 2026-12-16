@@ -2523,7 +2523,7 @@
 
   // ⚠ Placeholder bios — replace with the team's real write-ups.
   const BIOS = {
-    jackson:  { name: "Jackson Wong", role: "Managing director", text: "The boss at the head of the table. Jackson sets the direction for every brief and every client, and makes sure each project really does start from zero." },
+    jackson:  { name: "Jackson", role: "Managing director", text: "The boss at the head of the table. Jackson sets the direction for every brief and every client, and makes sure each project really does start from zero." },
     racheal:  { name: "Racheal",      role: "Account director",  text: "Your first call and your last check. Racheal keeps briefs, timelines and people in sync so the work lands on time." },
     charlene: { name: "Charlene",     role: "Strategy director", text: "Finds the angle before the camera rolls: the audience, the platform and the reason someone stops scrolling." },
     tzeling:  { name: "Tze Ling",     role: "Creative director", text: "Turns the strategy into pictures. Tze Ling leads the concepts, the shoots and the final cut." },
