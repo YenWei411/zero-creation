@@ -201,8 +201,10 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .snap-mark { position: absolute; left: 0; width: 1px; height: 1px; scroll-snap-align: start; scroll-snap-stop: always; pointer-events: none; }
 
 /* ================= SLIDES ================= */
+/* Pages are 100vh tall, never 100dvh: on a phone vh stays the same as the browser's bars come and go, where
+   dvh follows them and would resize every page (and move every snap point) in the middle of a scroll. */
 .slide {
-  position: relative; min-height: 100vh; min-height: 100dvh;
+  position: relative; min-height: 100vh;
   padding: calc(var(--bar-h) + 48px) clamp(28px, 7vw, 112px) 72px;
   overflow: hidden;
   display: flex; flex-direction: column; justify-content: center;
@@ -651,10 +653,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   -webkit-mask: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent), linear-gradient(transparent, #000 16%, #000 95%, transparent);
   -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent), linear-gradient(transparent, #000 16%, #000 95%, transparent); mask-composite: intersect; }
 .kl-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.kl-svg .dots { fill: none; stroke: url(#klFade); stroke-linecap: round; }
-.kl-svg .dots.my { stroke: var(--teal-deep); }
-.kl-svg .dots-world { opacity: var(--wo, 1); }
-.kl-svg .dots-near { opacity: var(--no, 0); }
+/* the dots themselves are painted on this canvas by app.js (klPaint), in --teal-deep fading down to a faint --ink */
 /* the pin: AGENCY's full stop, which flies off to point the way */
 .beat-who { position: relative; }
 .ag-dot { display: inline-block; width: .36em; height: .42em; margin-left: .1em; }
@@ -737,10 +736,10 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 /* ================= OUR CLIENTS: the globe ================= */
 /* one screen; as the work slides up over it the globe opens out into the page's corners */
-.slide.spin { height: 100vh; height: 100dvh; min-height: 0; padding: 0; display: block; overflow: clip; }
-.slide.beats { height: calc(var(--n, 4) * 100vh); height: calc(var(--n, 4) * 100dvh); min-height: 0; padding: 0; display: block; overflow: clip; }   /* page 1: a screen a step, pinned */
+.slide.spin { height: 100vh; min-height: 0; padding: 0; display: block; overflow: clip; }
+.slide.beats { height: calc(var(--n, 4) * 100vh); min-height: 0; padding: 0; display: block; overflow: clip; }   /* page 1: a screen a step, pinned */
 .spin-pin {
-  position: sticky; top: 0; height: 100vh; height: 100dvh; overflow: hidden;
+  position: sticky; top: 0; height: 100vh; overflow: hidden;
   padding: calc(var(--bar-h) + 48px) clamp(28px, 7vw, 112px) 56px;
   display: flex; flex-direction: column; justify-content: center;
 }
@@ -811,11 +810,11 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 @media (min-width: 861px) {
   .clients-wrap { max-width: 1600px; width: 100%; gap: clamp(10px, 2.4vh, 28px); }
   #clients .head { font-size: clamp(38px, 4.2vw, 72px); line-height: .98; }
-  .clients-wrap .globe { width: min(60vw, calc(100vh - var(--bar-h) - 366px)); width: min(60vw, calc(100dvh - var(--bar-h) - 366px)); }
+  .clients-wrap .globe { width: min(60vw, calc(100vh - var(--bar-h) - 366px)); }
 }
 .globe {
   position: relative; justify-self: center; aspect-ratio: 1; pointer-events: none;
-  width: min(100%, calc(100vh - var(--bar-h) - 340px)); width: min(100%, calc(100dvh - var(--bar-h) - 340px));
+  width: min(100%, calc(100vh - var(--bar-h) - 340px));
   min-width: 260px;
 }
 .clients-copy { position: relative; z-index: 2; }
@@ -886,11 +885,13 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 }
 .screen::before { content: ""; position: absolute; z-index: 2; top: 6px; left: 50%; width: 32%; height: 6.5%; max-height: 18px; background: #000; border-radius: 99px; transform: translateX(-50%); }
 .screen video { width: 100%; height: 100%; object-fit: cover; }
+/* behind the film that is showing, a spare one that already holds the next client's (app.js: setVideo) */
+.screen video.spare { position: absolute; inset: 0; visibility: hidden; }
 
 /* ================= OUR WORK: sticky stage ================= */
-.work-wrap { position: relative; height: 400vh; height: 400dvh; }
+.work-wrap { position: relative; height: 400vh; }
 .work-anchor { position: absolute; left: 0; width: 1px; height: 1px; pointer-events: none; }
-.work-stage { position: sticky; top: 0; height: 100vh; height: 100dvh; min-height: 0; scroll-snap-align: none; transition: color .8s; }
+.work-stage { position: sticky; top: 0; height: 100vh; min-height: 0; scroll-snap-align: none; transition: color .8s; }
 .work-dark { position: absolute; inset: 0; background: var(--dark-bg) var(--dark-img) center/cover; opacity: 0; transition: opacity .9s; }
 .work-stage.is-dark { color: var(--on-dark); }
 .work-stage.is-dark .work-dark { opacity: 1; }
@@ -1056,7 +1057,19 @@ p.reel, .stat .reel { display: block; }
 .person.focus .real { opacity: 1; }
 .person.focus .toon { opacity: 0; }
 
-.spot { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 7; pointer-events: none; transition: opacity 1.2s; }
+.spot { position: absolute; inset: 0; z-index: 7; overflow: hidden; pointer-events: none; transition: opacity 1.2s; }
+/* a square centred on the lamp, big enough to cover the stage whichever way it is turned
+   (--sr: half its side, --sd: the lamp's height above the floor; both set by app.js, layoutSpot) */
+.spot-turn { position: absolute; left: calc(50% - var(--sr, 100vmax)); top: calc(2px - var(--sr, 100vmax)); width: calc(var(--sr, 100vmax) * 2); height: calc(var(--sr, 100vmax) * 2); }
+.team:not(.steps) .spot-turn { will-change: transform; }   /* where the beam follows the pointer; on a phone it stays put */
+.spot-dark, .spot-haze, .spot-lamp { position: absolute; }
+.spot-dark, .spot-haze { inset: 0; }
+/* dark everywhere but a wedge 0.19 rad either side of straight down, its edges soft and softer the further from the lamp */
+.spot-dark { opacity: .58; background: conic-gradient(from 180deg, transparent 0deg 5.9deg, var(--spot-dark) 15.9deg 344.1deg, transparent 354.1deg 360deg); }
+/* the lit air inside the wedge, thinning out towards the floor */
+.spot-haze { background: var(--lamp); clip-path: polygon(calc(50% - 9px) 50%, calc(50% + 9px) 50%, 59.62% 100%, 40.38% 100%);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, rgba(0,0,0,.5), rgba(0,0,0,.16) var(--sd, 100vh)); mask-image: radial-gradient(circle at 50% 50%, rgba(0,0,0,.5), rgba(0,0,0,.16) var(--sd, 100vh)); }
+.spot-lamp { left: 50%; top: 2px; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--lamp); }
 .team.lights-off .spot { opacity: 0; }
 .bio {
   position: absolute; z-index: 10; width: min(340px, 80vw);
@@ -1084,8 +1097,8 @@ p.reel, .stat .reel { display: block; }
    stays pinned; each screen brings one person on stage, the last one is the
    whole team in a row with the lights up */
 .team-pin { position: absolute; inset: 0; }
-.team.steps { height: 500vh; height: 500dvh; padding: 0; display: block; overflow: clip; }
-.team.steps .team-pin { position: sticky; top: 0; height: 100vh; height: 100dvh; overflow: hidden; }
+.team.steps { height: 500vh; padding: 0; display: block; overflow: clip; }
+.team.steps .team-pin { position: sticky; top: 0; height: 100vh; overflow: hidden; }
 .team.steps .person { transition: left .9s var(--ease), height .9s var(--ease), bottom .9s var(--ease), transform .9s var(--ease), opacity .6s, filter .55s; }
 .team.steps .person:not(.on) { opacity: 0; pointer-events: none; }
 .team.steps .person.off-l { transform: translateX(-50%) translateX(-70vw); }
@@ -1249,7 +1262,7 @@ p.reel, .stat .reel { display: block; }
   .split { grid-template-columns: 1fr; }
   /* clients: the words on top, the globe under them */
   .clients-wrap { grid-template-columns: 1fr; gap: 8px; }
-  .globe { width: min(100%, calc(100vh - var(--bar-h) - 330px)); width: min(100%, calc(100dvh - var(--bar-h) - 330px)); }
+  .globe { width: min(100%, calc(100vh - var(--bar-h) - 330px)); }
   .spin-pin { padding-top: calc(var(--bar-h) + 40px); padding-bottom: 28px; }
   .phone { width: 28vw; }
   .contacts { flex-direction: column; align-items: center; gap: 24px; }
@@ -1309,7 +1322,7 @@ p.reel, .stat .reel { display: block; }
   .say-b .say-rule { position: static; }
   .say-b .say-drop { left: 50%; right: auto; translate: -50% 0; transform-origin: 50% 0; }
   /* phones: the globe may run into the side margins, up to the page frame */
-  .globe { width: min(calc(100% + 64px), calc(100vh - var(--bar-h) - 330px)); width: min(calc(100% + 64px), calc(100dvh - var(--bar-h) - 330px)); }
+  .globe { width: min(calc(100% + 64px), calc(100vh - var(--bar-h) - 330px)); }
   .node > a { width: calc(var(--g) * .17); }
   .node > span { font-size: 10.5px; margin-top: 5px; }
   .slot .slot-text { font-size: 9.5px; }
@@ -1463,9 +1476,6 @@ p.reel, .stat .reel { display: block; }
 
 /* SVG colours follow the theme */
 .guide-arrow path { fill: var(--cursor-fill); stroke: var(--cursor-stroke); }
-#lamp { fill: var(--lamp); }
-#spotDark { fill: var(--spot-dark); }
-.spot stop { stop-color: var(--lamp); }
 
 /* ================= THEME PICKER (only shown on localhost) ================= */
 .theme-pick {

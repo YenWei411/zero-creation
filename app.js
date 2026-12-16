@@ -19,6 +19,28 @@
   // phones and tablets: lighter versions of the heavy effects so scrolling stays smooth
   const LITE = matchMedia("(hover: none), (max-width: 860px)");
 
+
+  /* VH: how tall a page is, in px. It is 100vh, which on a phone is the screen with the browser's bars folded
+     away, and it does NOT change as those bars come and go while you scroll (innerHeight does). Pages are a fixed
+     height so that nothing moves when the bars do: when they were as tall as the visible part, every show or hide
+     of Safari's bar resized every page, moved every snap point and step boundary, and the page re-laid itself out
+     mid-scroll (people on the team page swapping back and forth, films on the client pages loading over again). */
+  const vhProbe = document.createElement("div");
+  vhProbe.style.cssText = "position:fixed;left:0;top:0;width:0;height:100vh;visibility:hidden;pointer-events:none";
+  document.body.append(vhProbe);
+  let VH = vhProbe.offsetHeight || innerHeight;
+  /* onResize: run when the window really changes size. On a touch screen a change in height alone is the
+     browser's bars or the keyboard, and is left alone. */
+  const TOUCH = matchMedia("(hover: none)");
+  const resizeFns = [];
+  const onResize = (fn) => { resizeFns.push(fn); };
+  let sizedW = innerWidth;
+  addEventListener("resize", () => {
+    if (TOUCH.matches && innerWidth === sizedW) return;
+    sizedW = innerWidth; VH = vhProbe.offsetHeight || innerHeight;
+    resizeFns.forEach((fn) => fn());
+  });
+
   let bootAt = performance.now();   // when the first page starts coming in
   const sections = $$("main > section");
   const navLinks = $$(".nav a[data-group]");
@@ -119,26 +141,32 @@
     mainTop = main.getBoundingClientRect().top + scrollY;
     let y = 0;
     for (const s of sections) {
-      const h = s.offsetHeight, stick = Math.min(0, innerHeight - h);
+      const h = s.offsetHeight, stick = Math.min(0, VH - h);
       s.style.setProperty("--stick", stick + "px");
       NAT.set(s, { top: mainTop + y, rel: y, h, stick });
       y += h;
     }
     mainH = y;
-    // scroll-snap points live outside the sticky pages, at their natural tops
-    $$(":scope > .snap-mark", main).forEach((m) => m.remove());
-    const mark = (top, h) => {
-      const m = document.createElement("span");
-      m.className = "snap-mark"; m.setAttribute("aria-hidden", "true"); m.style.top = top + "px";
-      if (h) m.style.height = h + "px";
-      main.appendChild(m);
-    };
+    // scroll-snap points live outside the sticky pages, at their natural tops.
+    // Work them all out first, then move the marks that are already there (adding or dropping only at the end):
+    // Safari holds on to the mark the page is resting on, and when the marks were thrown away and made again
+    // (as fonts and pictures came in while the page loaded) it would land on some other one, pages down.
+    const tops = [];
     for (const s of sections) {
       const n = NAT.get(s);
-      if (s.id === "work") $$(".work-anchor", s).forEach((a) => mark(n.rel + a.offsetTop));
-      else if (s.classList.contains("steps") || s.classList.contains("beats")) for (let y = 0; y < n.h - innerHeight / 2; y += innerHeight) mark(n.rel + y);
-      else mark(n.rel);
+      if (s.id === "work") $$(".work-anchor", s).forEach((a) => tops.push(n.rel + a.offsetTop));
+      else if (s.classList.contains("steps") || s.classList.contains("beats")) for (let y = 0; y < n.h - VH / 2; y += VH) tops.push(n.rel + y);
+      else tops.push(n.rel);
     }
+    const marks = $$(":scope > .snap-mark", main);
+    tops.forEach((top, k) => {
+      let m = marks[k];
+      if (!m) { m = document.createElement("span"); m.className = "snap-mark"; m.setAttribute("aria-hidden", "true"); }
+      const v = top + "px";
+      if (m.style.top !== v) m.style.top = v;
+      if (!marks[k]) main.appendChild(m);
+    });
+    marks.slice(tops.length).forEach((m) => m.remove());
     updateStack();
   }
   /** where a page's top is on screen right now (ignoring the shrink) */
@@ -158,7 +186,7 @@
   var teamFromAbove = true;   // set once the team page is wholly below the screen, cleared once it has arrived
   var teamLanding = false;    // on its way up from Other Work: held in place
   function updateStack() {
-    const H = innerHeight;
+    const H = VH;
     if (teamSec) {
       const t = viewTop(teamSec);
       if (t >= H - 1) teamFromAbove = true; else if (t <= .5) teamFromAbove = false;
@@ -196,8 +224,8 @@
       s._away = away; s.classList.toggle("away", away);
       if (!LITE.matches) return;
       for (const v of $$("video", s)) {
-        if (away) { const u = v.getAttribute("src"); if (u) { v.pause(); v.dataset.src = u; v.removeAttribute("src"); v.load(); } }
-        else if (v.dataset.src) { v.setAttribute("src", v.dataset.src); delete v.dataset.src; syncVideo(v); }
+        if (away) { if (v.getAttribute("src")) { v.pause(); v.preload = "none"; v.removeAttribute("src"); v.load(); } }
+        else if (v.dataset.film) { v.setAttribute("src", v.dataset.film); syncVideo(v); }
       }
     });
   }
@@ -460,7 +488,9 @@
   }
   /** roll an element's text to `html` one character at a time (lines split on <br>) */
   function reel(el, html, dir = 1, base = 0, steps = 3) {
-    if (LITE.matches) return reelLite(el, html, dir, base);
+    // steps 0: no lottery for this one, its lines just change places (the long paragraphs: a drum for each of some
+    // 200 letters held Safari up for most of a second on every change of client)
+    if (LITE.matches || !steps) return reelLite(el, html, dir, base);
     if (el._lite) { el._lite = false; el._reel = false; }
     const lines = htmlLines(html);
     el.setAttribute("aria-label", lines.map((l) => l.join("")).join(" "));
@@ -611,12 +641,29 @@
   const pagerLinks = $$(".pager a", workStage);
   let wi = -1, statsShown = false, holdWork = false;   // holdWork: under a jump's wipe, keep the old client until uncovered
 
+  /* A film starts the moment its page arrives because it was made ready one step earlier: warm(v) has the browser
+     fetch a video's opening seconds while it is still out of sight (the next step of the first page, the next
+     client's three films, the next window of the stack). Checked on iOS Safari: a warmed video sits paused with
+     its opening seconds (a short film, all of it) already in hand. */
+  const saveData = !!(navigator.connection && navigator.connection.saveData);
+  let warmOpen = false; const warmWait = new Set();
+  function warm(v) {
+    if (!v || saveData || !v.dataset.film) return;
+    if (!warmOpen) { warmWait.add(v); return; }   // not while the first page is still coming up
+    const sec = v.closest("main > section");
+    if (LITE.matches && sec && sec._away) return;
+    if (v.preload === "auto" && v.getAttribute("src") === v.dataset.film) return;
+    v.preload = "auto";
+    if (v.getAttribute("src") !== v.dataset.film) v.setAttribute("src", v.dataset.film);   // setting it starts the fetch
+    else if (v.paused && v.readyState < 3) v.load();
+  }
+
   /* A video plays only while it can really be seen: on screen, on a page that no other page has come up over
      (the pages stack, so one you have scrolled past is still "on screen" underneath), and on the first page only
      in the step that is up; of the three brand film windows, only the one in front. Everything else is paused,
      so a phone is never decoding films nobody is looking at. */
   function wantVideo(v) {
-    if (v.dataset.vis !== "1" || !v.getAttribute("src")) return false;
+    if (v.dataset.vis !== "1" || !v.getAttribute("src") || v.classList.contains("spare")) return false;
     const sec = v.closest("main > section");
     if (sec && (sec._cover || 0) >= 1) return false;
     const beat = v.closest(".beat");
@@ -626,18 +673,38 @@
   function syncVideo(v) { if (wantVideo(v)) { if (v.paused) v.play().catch(() => {}); } else if (!v.paused) v.pause(); }
   // the two loops on the Other Work page: phones play the 640 px copies
   if (LITE.matches) $$("#gallery video").forEach((v) => v.setAttribute("src", v.getAttribute("src").replace(/^media\//, "media/m/")));
-  function setVideo(v, name) {
-    delete v.dataset.src;
+  $$("video[src]").forEach((v) => { v.dataset.film = v.getAttribute("src"); });
+  /* Each client phone holds two videos, one over the other: the one showing, and a spare that is given the next
+     client's film ahead of time. When the phone turns over, the spare (already fetched) comes to the front and
+     the other becomes the spare. */
+  phoneEls.forEach((fig) => {
+    const a = $("video", fig), b = a.cloneNode(false);
+    b.classList.add("spare"); a.after(b);
+    fig._v = a; fig._spare = b;
+  });
+  const filmOf = (name) => (LITE.matches ? `media/m/${name}.mp4` : `media/${name}.mp4`);   // the phone mock-ups are ~90 px wide on a phone: play the 288 × 512 copies there
+  function giveFilm(v, name) {
+    const u = filmOf(name);
     v.poster = `media/${name}.jpg`;
-    // the phone mock-ups are ~90 px wide on a phone: play the 288 × 512 copies there
-    v.src = LITE.matches ? `media/m/${name}.mp4` : `media/${name}.mp4`;
-    syncVideo(v);
+    if (v.dataset.film === u && v.getAttribute("src") === u) return;
+    v.dataset.film = u;
+    const sec = v.closest("main > section");
+    if (!(LITE.matches && sec && sec._away)) v.setAttribute("src", u);   // a page that is put away gets its films back when it returns (updateStack)
   }
-  async function swapPhone(fig, name, delay, dir) {
+  /** show this film in this phone, and get `next` (the film it will most likely be asked for after this) ready behind it */
+  function setVideo(fig, name, next) {
+    if (fig._spare.dataset.film === filmOf(name)) {
+      [fig._v, fig._spare] = [fig._spare, fig._v];
+      fig._v.classList.remove("spare"); fig._spare.classList.add("spare");
+    } else giveFilm(fig._v, name);
+    syncVideo(fig._spare); syncVideo(fig._v);
+    if (next && next !== name) { giveFilm(fig._spare, next); warm(fig._spare); }
+  }
+  async function swapPhone(fig, name, delay, dir, next) {
     const scr = $(".screen", fig);
     await sleep(delay);
     await scr.animate([{ transform: "rotateY(0deg)" }, { transform: `rotateY(${dir * 90}deg)` }], { duration: 230, easing: "ease-in" }).finished;
-    setVideo($("video", fig), name);
+    setVideo(fig, name, next);
     await scr.animate([{ transform: `rotateY(${-dir * 90}deg)` }, { transform: "rotateY(0deg)" }], { duration: 420, easing: "cubic-bezier(.2,.7,.2,1)" }).finished;
   }
   const markEl = $(".client-mark .cm", workStage);
@@ -672,22 +739,26 @@
     workStage.classList.toggle("is-dark", d.dark);
     if (current === work) topbar.classList.toggle("on-dark", d.dark);
     pagerLinks.forEach((a, k) => a.classList.toggle("active", k === i));
-    // [element, text, start delay, how many random letters each reel spins through]
+    // [element, text, start delay, how many random letters each reel spins through (0: the lines change places instead)]
     const reels = [
       [$('[data-k="l1"]', workStage), d.l1, 60, 4],
       [$('[data-k="l2"]', workStage), d.l2, 160, 4],
-      [$('[data-k="kicker"]', workStage), d.kicker, 260, 3],
-      [$('[data-k="brief"]', workStage), d.brief, 340, 1],
-      [$('[data-k="did"]', workStage), d.did, 420, 1],
-      ...statEls.map((el, k) => [$(".label", el), d.stats[k] ? d.stats[k][1] : "", 500, 2]),
+      [$('[data-k="kicker"]', workStage), d.kicker, 260, 0],
+      [$('[data-k="brief"]', workStage), d.brief, 340, 0],
+      [$('[data-k="did"]', workStage), d.did, 420, 0],
+      ...statEls.map((el, k) => [$(".label", el), d.stats[k] ? d.stats[k][1] : "", 500, 0]),
     ];
     reels.forEach(([el, html, delay, steps]) => reel(el, html, dir, delay, steps));
     // the title is new: re-fit it once its letters have landed
     clearTimeout(showClient._fit); showClient._fit = setTimeout(fitHeads, animate && !LITE.matches ? 1400 : 30);
     if (animate && !reduced) swapMark(d, dir); else setMark(d);
+    // the client a visitor reaches next: the one further on in the direction they are going, else the one behind
+    const nx = CLIENTS[i + (dir || 1)] || CLIENTS[i - (dir || 1)];
     phoneEls.forEach((fig, k) => {
-      if (animate) swapPhone(fig, d.vids[k], 120 + k * 110, dir); else setVideo($("video", fig), d.vids[k]);
+      const next = nx && nx.vids[k];
+      if (animate) swapPhone(fig, d.vids[k], 120 + k * 110, dir, next); else setVideo(fig, d.vids[k], next);
     });
+    if (i >= CLIENTS.length - 1) $$("#gallery video").forEach(warm);   // the page after the last client
     if (statsShown) showStats(d, animate);
     else statEls.forEach((el, k) => el.classList.toggle("gone", !d.stats[k]));
   }
@@ -727,7 +798,7 @@
   function updateWork() {
     if (holdWork) return;
     const r = work.getBoundingClientRect();
-    const i = clamp(Math.floor((-r.top + innerHeight * .5) / innerHeight), 0, CLIENTS.length - 1);
+    const i = clamp(Math.floor((-r.top + VH * .5) / VH), 0, CLIENTS.length - 1);
     if (i === wi) return;
     const dir = wi < 0 ? 0 : (i > wi ? 1 : -1);
     wi = i;
@@ -845,7 +916,7 @@
   }
   if (films.length) {
     sizeFilms();
-    addEventListener("resize", () => { sizeFilms(); filmWake(); });
+    onResize(() => { sizeFilms(); filmWake(); });
     new IntersectionObserver(([en]) => { filmsSeen = en.isIntersecting; filmsSync(); }).observe($("#about"));
   }
 
@@ -1004,7 +1075,7 @@
     cancelAnimationFrame(dkRaf); dkTo = to;
     const at = wrap(to, deckWins.length);
     ltRows.forEach((r, k) => r.classList.toggle("lit", k === at));
-    if (at !== deckAt) { deckVids[deckAt].pause(); deckAt = at; deckPlay(); }
+    if (at !== deckAt) { deckVids[deckAt].pause(); deckAt = at; deckPlay(); warm(deckVids[(at + 1) % deckVids.length]); }
     if (reduced || !ms) { dkP = to; deckDraw(); return; }
     const from = dkP, t0 = performance.now();
     const step = (now) => {
@@ -1120,7 +1191,7 @@
   }
   if (phBox) {
     phMeasure(); phDraw();
-    addEventListener("resize", () => { phMeasure(); phDraw(); });
+    onResize(() => { phMeasure(); phDraw(); });
     const drop = (to, ms) => { phDrag = null; phBox.classList.remove("drag"); phQuiet = performance.now() + 7000; phGo(to, ms); };   // then leave it where they put it for a while
     phBox.addEventListener("dragstart", (e) => e.preventDefault());
     phBox.addEventListener("pointerdown", (e) => {
@@ -1199,10 +1270,13 @@
       }, 40);
     }
     if (k === 0 && el._left) setTimeout(playInf, 600);   // back on the title: the 0 turns over once more
+    // the films of the step after this one are fetched now (of the stack of windows, the one in front)
+    if (beats[k + 1]) $$("video", beats[k + 1]).forEach((v) => { if (!v.closest(".deck") || v === deckVids[0]) warm(v); });
+    if (k >= beats.length - 1) phoneEls.forEach((fig) => warm(fig._v));
     if (phBox && el.contains(phBox)) phAuto(true);
     // the straps come in first, then start following the windows, which begin again from the first
     if (ltBox && el.contains(ltBox)) {
-      deckGo(0, true); deckPlay();
+      deckGo(0, true); deckPlay(); warm(deckVids[1]);
       el._lt = setTimeout(() => ltBox.classList.add("synced"), reduced ? 0 : 2600);
     }
   }
@@ -1231,7 +1305,7 @@
   function updateAbout() {
     const n = aboutSec && NAT.get(aboutSec);
     if (!n) return;
-    const H = innerHeight, room = n.h - H, last = beats.length - 1;
+    const H = VH, room = n.h - H, last = beats.length - 1;
     const b = room > 0 ? clamp(-viewTop(aboutSec) / room, 0, 1) * last : 0;
     // the guide cursor waits by the title; while the steps are up it keeps out of the way
     guideEl.classList.toggle("hush", b > .3 && viewTop($("#clients")) > H * .5);
@@ -1278,7 +1352,7 @@
   const klFlag = klWho && $(".kl-flag", klWho), klDot = klWho && $(".ag-dot", klWho);
   const merc = (lat) => -Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) * 180 / Math.PI;
   const KL = [101.69, merc(3.14)], MY = [102.3, merc(5.4)];   // Kuala Lumpur; the middle of the peninsula
-  let klSvg = null, klCam = 0, klS = -99, klRaf = 0, klT0 = 0, klOn = false;
+  let klCv = null, klG = null, klDots = [], klInk = null, klCam = 0, klS = -99, klRaf = 0, klT0 = 0, klOn = false;
   const KL_WAIT = 3.0;    // the words are read first (A, CREATIVE, AGENCY, FROM), the map comes in, the pin drops; then it moves
   function klViews(W, H) {
     return W / H < 1.8
@@ -1298,14 +1372,53 @@
     // zoomed into slides steadily from where it was to the middle
     const w = A.w * Math.pow(B.w / A.w, u), g = (1 - u) * w / A.w;
     const cx = B.x - (B.x - A.x) * g, cy = B.y - (B.y - A.y) * g, h = w * H / W;
-    if (klSvg) {
-      klSvg.setAttribute("viewBox", `${(cx - w / 2).toFixed(4)} ${(cy - h / 2).toFixed(4)} ${w.toFixed(4)} ${h.toFixed(4)}`);
+    if (klCv) {
       // the world's coarse dots hand over to the fine ones round Malaysia, which go as the city rises
       const near = smooth(clamp((t - .42) / .3, 0, 1));
-      klSvg.style.setProperty("--wo", (1 - near).toFixed(3));
-      klSvg.style.setProperty("--no", (near * (1 - smooth(clamp((t - 1.3) / .4, 0, 1)))).toFixed(3));
+      klPaint(W, H, cx - w / 2, cy - h / 2, w, h, { world: 1 - near, near: near * (1 - smooth(clamp((t - 1.3) / .4, 0, 1))) });
     }
     klPlace((p) => [(p[0] - cx + w / 2) / w * W, (p[1] - cy + h / 2) / h * H]);
+  }
+  /* The map is some 15,000 dots. They are painted on a canvas, and only those in view: as one SVG shape, Safari
+     drew every one of them again for each frame of the zoom and each time the step came or went, and the whole
+     page stood still for most of a second while it did.
+     x0, y0, w, h: the part of the map in view (the file's own units); alpha: how strongly each layer shows. */
+  function klPaint(W, H, x0, y0, w, h, alpha) {
+    const dpr = Math.min(devicePixelRatio || 1, 3), cw = Math.round(W * dpr), ch = Math.round(H * dpr);
+    const key = [cw, ch, x0.toFixed(4), y0.toFixed(4), w.toFixed(4), alpha.world.toFixed(3), alpha.near.toFixed(3), klInk.key].join();
+    if (key === klCv._key) return;   // the same picture: nothing to paint
+    klCv._key = key;
+    if (klCv.width !== cw || klCv.height !== ch) { klCv.width = cw; klCv.height = ch; }
+    const g = klG, k = cw / w;       // canvas pixels to one unit of the map
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cw, ch);
+    // top to bottom the dots go from the accent to a faint ink, as the file's own gradient did
+    const fade = g.createLinearGradient(0, (-129.1 - y0) * k, 0, (67.9 - y0) * k);
+    fade.addColorStop(0, klInk.accent); fade.addColorStop(.27, klInk.accent); fade.addColorStop(.78, klInk.faint); fade.addColorStop(1, klInk.faint);
+    for (const L of klDots) {
+      const a = alpha[L.layer];
+      if (a < .004) continue;
+      const r = L.sw / 2 * k, m = L.sw / 2, x1 = x0 + w + m, y1 = y0 + h + m, xa = x0 - m, ya = y0 - m, P = L.pts;
+      g.globalAlpha = a; g.fillStyle = L.my ? klInk.accent : fade;
+      g.beginPath();
+      for (let i = 0; i < P.length; i += 2) {
+        const x = P[i], y = P[i + 1];
+        if (x < xa || x > x1 || y < ya || y > y1) continue;
+        const px = (x - x0) * k, py = (y - y0) * k;
+        g.moveTo(px + r, py); g.arc(px, py, r, 0, 6.2832);
+      }
+      g.fill();
+    }
+    g.globalAlpha = 1;
+  }
+  /** the two colours the dots are drawn in, read from the theme (and again when the theme changes) */
+  function klColors() {
+    const probe = document.createElement("i");
+    probe.style.cssText = "position:absolute;visibility:hidden;color:var(--ink)"; klMap.append(probe);
+    const rgb = (getComputedStyle(probe).color.match(/[\d.]+/g) || [18, 18, 18]).slice(0, 3).join(",");
+    probe.style.color = "var(--teal-deep)";
+    const accent = getComputedStyle(probe).color;
+    probe.remove();
+    klInk = { accent, faint: `rgba(${rgb},.25)`, key: accent + rgb };
   }
   function klPlace(onMap) {
     if (!klFlag) return;
@@ -1363,11 +1476,24 @@
   if (klMap) {
     // the map's dots are fetched once the page is up, so the first screen isn't kept waiting
     setTimeout(() => fetch("media/map/world.svg").then((r) => r.text()).then((txt) => {
-      klMap.insertAdjacentHTML("afterbegin", txt);
-      klSvg = $(".kl-svg", klMap);
+      // the file is an SVG of dots ("M x y h0" each), in two layers; only the dots' places are taken from it
+      const layers = txt.split(/<g class="dots-/).slice(1);
+      for (const part of layers) {
+        const layer = part.slice(0, part.indexOf('"'));
+        for (const m of part.matchAll(/<path class="dots( my)?" stroke-width="([\d.]+)" d="([^"]*)"/g)) {
+          const nums = m[3].match(/-?\d*\.?\d+/g) || [], pts = new Float32Array(Math.floor(nums.length / 3) * 2);
+          for (let i = 0, j = 0; i + 2 < nums.length; i += 3) { pts[j++] = +nums[i]; pts[j++] = +nums[i + 1]; }   // x, y, then the 0 of "h0"
+          klDots.push({ layer, my: !!m[1], sw: +m[2], pts });
+        }
+      }
+      const cv = document.createElement("canvas");
+      cv.className = "kl-svg"; cv.setAttribute("aria-hidden", "true");
+      klG = cv.getContext("2d"); klColors();
+      klMap.prepend(cv); klCv = cv;
       klDraw();
     }).catch(() => {}), 1200);
-    addEventListener("resize", klDraw);
+    onResize(klDraw);
+    new MutationObserver(() => requestAnimationFrame(() => { if (klCv) { klColors(); klDraw(); } })).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   }
 
   /* ---------------------------------------------------------
@@ -1496,7 +1622,7 @@
     G3.raf = 0;
     const dt = Math.min(.05, lastT ? (now - lastT) / 1000 : 0); lastT = now;
     const n = NAT.get(clientsSec), vt = viewTop(clientsSec);
-    const onScreen = vt < innerHeight && vt + (n ? n.h : innerHeight) > 0 && (clientsSec._cover || 0) < 1;
+    const onScreen = vt < VH && vt + (n ? n.h : VH) > 0 && (clientsSec._cover || 0) < 1;
     if (!onScreen) { lastT = 0; return; }
     // it turns on its own at one steady speed (a turn every 20 s). Swiping on to the work
     // sets it spinning: a kick of a couple of quick turns that slows back down to its own pace
@@ -1628,7 +1754,7 @@
     zer0.classList.remove("pre", "fly"); zer0.classList.add("zdone");
   }
   if (zer0 && reduced) (document.fonts ? document.fonts.ready : Promise.resolve()).then(zDone);
-  addEventListener("resize", () => { if (zer0 && zer0.classList.contains("zdone")) zDone(); });
+  onResize(() => { if (zer0 && zer0.classList.contains("zdone")) zDone(); });
   function rollZero(sec) {
     if (!zer0 || reduced) return;
     const z0 = $(".z0", zer0), reel = $(".reel", z0);
@@ -1968,7 +2094,7 @@
     runGlobe();
     renderGuide();
     if (!booted) return;
-    const mid = innerHeight * .5;
+    const mid = VH * .5;
     // pages stack, so the last one reaching the middle is the one on top
     for (let i = sections.length - 1; i >= 0; i--) {
       const s = sections[i], t = viewTop(s), n = NAT.get(s);
@@ -1976,7 +2102,7 @@
     }
   }
   addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(pickSection); } }, { passive: true });
-  addEventListener("resize", () => { fitHeads(); sizeWorkHolders(); layoutTeam(); layoutStack(); layoutSpot(); fitDreams(); });
+  onResize(() => { fitHeads(); sizeWorkHolders(); layoutTeam(); layoutStack(); layoutSpot(); fitDreams(); });
   sizeWorkHolders();
   document.fonts?.ready.then(sizeWorkHolders);
   // page heights change as fonts, images and video load
@@ -1996,7 +2122,7 @@
   const wipeA = $(".wipe-a", wipe), wipeB = $(".wipe-b", wipe), wipeT = $(".wipe-t span", wipe);
   let jumpId = 0;
   async function jumpTo(y, label = "") {
-    const far = Math.abs(y - scrollY) > innerHeight * 1.5;
+    const far = Math.abs(y - scrollY) > VH * 1.5;
     if (reduced || !far) { scrollTo({ top: y, behavior: reduced ? "instant" : "smooth" }); return; }
     const my = ++jumpId, down = y > scrollY;
     const from = `0 ${down ? 100 : -100}%`, to = `0 ${down ? -100 : 100}%`;
@@ -2597,7 +2723,7 @@
   /** steps mode: which screen of the page we are on */
   function applyStep(force) {
     if (!stepsMode) return;
-    const i = clamp(Math.round(-viewTop(team) / innerHeight), 0, STEPS - 1);
+    const i = clamp(Math.round(-viewTop(team) / VH), 0, STEPS - 1);
     if (i === step && !force) return;
     step = i;
     const lit = !team.classList.contains("lights-off");
@@ -2681,10 +2807,11 @@
   // spotlight geometry (in the pinned picture's own coordinates)
   const spot = $("#spot");
   const S = { w: 0, h: 0, tx: 0, ty: 0, x: 0, y: 0, live: false };
+  const spotTurn = $("#spotTurn");
   function layoutSpot() {
     S.w = pin.clientWidth; S.h = pin.clientHeight;
-    spot.setAttribute("viewBox", `0 0 ${S.w} ${S.h}`);
-    ["#spotMaskBg", "#spotDark"].forEach((s) => { const el = $(s); el.setAttribute("width", S.w); el.setAttribute("height", S.h); });
+    spot.style.setProperty("--sr", Math.ceil(Math.hypot(S.w / 2, S.h)) + 8 + "px");   // from the lamp to the furthest corner
+    spot.style.setProperty("--sd", S.h + "px");
     if (!S.tx && !S.ty) { // start on Jackson's face
       const j = people[0].canvas.getBoundingClientRect(), t = pin.getBoundingClientRect();
       S.tx = S.x = (j.left + j.right) / 2 - t.left || S.w * .45;
@@ -2695,26 +2822,14 @@
   // The lamp hangs at the top centre. The cursor only aims it: the beam runs
   // from the lamp through the cursor and straight on off the bottom of the page.
   function drawSpot() {
-    const sx = S.w / 2, sy = 2;
-    const F = S.h, drop = F - sy;
+    const sx = S.w / 2, sy = 2, drop = S.h - sy;
     // where the aim ray crosses the bottom edge; a cursor near the lamp still points down
     const dy = Math.max(S.y - sy, drop * .08);
-    let xc = sx + (S.x - sx) * drop / dy;
-    xc = clamp(xc, S.w * .06, S.w * .94);
-    const theta = Math.atan2(xc - sx, drop);
-    const half = .19;                                // cone half-angle
-    const end = drop + 80;                           // past the bottom edge, so the blur can't round it off
-    const xL = sx + Math.tan(theta - half) * end, xR = sx + Math.tan(theta + half) * end;
-    const w0 = 9;
-    const pts = [[sx - w0, sy], [sx + w0, sy], [xR, sy + end], [xL, sy + end]]
-      .map((p) => p.map((n) => n.toFixed(1)).join(",")).join(" ");
-    if (pts === S.pts) return;                       // the same beam: nothing to redraw (its soft edge is costly on a phone)
-    S.pts = pts;
-    $("#beamMask").setAttribute("points", pts);
-    $("#beamHaze").setAttribute("points", pts);
-    const grad = $("#beamGrad");
-    grad.setAttribute("x1", sx); grad.setAttribute("y1", sy); grad.setAttribute("x2", ((xL + xR) / 2).toFixed(1)); grad.setAttribute("y2", F);
-    const lamp = $("#lamp"); lamp.setAttribute("cx", sx); lamp.setAttribute("cy", sy);
+    const xc = clamp(sx + (S.x - sx) * drop / dy, S.w * .06, S.w * .94);
+    const turn = `rotate(${(-Math.atan2(xc - sx, drop)).toFixed(4)}rad)`;
+    if (turn === S.turn) return;                     // the same beam
+    S.turn = turn;
+    spotTurn.style.transform = turn;                 // the wedge is drawn pointing straight down: turn it about the lamp
   }
   // the beam only redraws while it is still moving
   function spotLoop() {
@@ -2819,7 +2934,7 @@
     if (drop._back && (step !== 0 || viewTop(team) < 2)) drop._back = false;   // arrived (or off again)
     const want = stepsMode && step === 0 && (teamLanding || (current === team && (viewTop(team) < 2 || !!drop._sweep || drop._back)));
     // back up to Other Work: the clippings ride down with the page and are put away once it has gone
-    if (drop._leaving && !want && viewTop(team) >= innerHeight - 1) { drop._leaving = false; paperReset(); }
+    if (drop._leaving && !want && viewTop(team) >= VH - 1) { drop._leaving = false; paperReset(); }
     if (want === paperOn) return;
     paperOn = want;
     clearTimeout(drop._thud); clearTimeout(drop._offT);
@@ -2907,7 +3022,7 @@
       return;
     }
     // the page itself is moving off (back up to Other Work): leave them on it
-    if (stepsMode && !reduced && step === 0 && !sweep && drop.classList.contains("on") && viewTop(team) < innerHeight - 1) { drop._leaving = true; return; }
+    if (stepsMode && !reduced && step === 0 && !sweep && drop.classList.contains("on") && viewTop(team) < VH - 1) { drop._leaving = true; return; }
     paperReset();
   }
   /** everything back, out of sight, ready to drop again */
@@ -2950,7 +3065,7 @@
   /** steps mode: scroll to that person's own screen (the front page is screen 0) */
   function goToPerson(id) {
     const n = NAT.get(team);
-    if (n) scrollTo({ top: n.top + (STEP_ORDER.indexOf(id) + 1) * innerHeight, behavior: reduced ? "auto" : "smooth" });
+    if (n) scrollTo({ top: n.top + (STEP_ORDER.indexOf(id) + 1) * VH, behavior: reduced ? "auto" : "smooth" });
   }
   // the front page: each story opens its person's screen
   if (paper) for (const art of $$("article", paper)) {
@@ -2984,6 +3099,13 @@
     fitDreams();
     layoutTeam();
     setTimeout(() => { booted = true; pickSection(); }, reduced ? 0 : 1500); // let the hero text float in first
+    // once the first page is up, films may be fetched ahead: first those of the first step that has any
+    setTimeout(() => {
+      warmOpen = true;
+      const first = beats.find((b) => $("video", b));
+      if (first) $$("video", first).forEach((v) => { if (!v.closest(".deck")) warm(v); });
+      warmWait.forEach(warm); warmWait.clear();
+    }, reduced ? 300 : 2600);
   };
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(boot);
 })();

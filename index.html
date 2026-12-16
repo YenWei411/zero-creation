@@ -14,6 +14,8 @@
 <script>
   // the site is in the brown theme (data-theme on <html>). Theme picker (localhost only): pick up the last choice before anything is drawn
   try { if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || /[?&]themes\b/.test(location.search)) { const t = localStorage.getItem("zc-theme-2"); if (t === "teal") delete document.documentElement.dataset.theme; else if (t) document.documentElement.dataset.theme = t; } } catch (e) {}
+  // ?hud at the end of the address shows a measuring panel (frame rate, how the films are loading): see hud.js
+  if (/[?&]hud\b/.test(location.search)) document.write('<script src="hud.js"><\/script>');
 </script>
 <!-- the Y2K letters of CREATIVE: each in its own face, and only those eight letters are fetched -->
 <link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Bungee+Shade&family=Silkscreen:wght@700&family=Shrikhand&family=Rubik+Mono+One&family=Monoton&family=Lilita+One&text=CREATIVE&display=swap" rel="stylesheet">
@@ -317,24 +319,13 @@
     </button>
   </div>
 
-  <svg class="spot" id="spot" aria-hidden="true">
-    <defs>
-      <filter id="spotBlur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="26"/></filter>
-      <mask id="spotMask" maskUnits="userSpaceOnUse">
-        <rect id="spotMaskBg" fill="#fff"/>
-        <g filter="url(#spotBlur)">
-          <polygon id="beamMask" fill="#000"/>
-        </g>
-      </mask>
-      <linearGradient id="beamGrad" gradientUnits="userSpaceOnUse">
-        <stop offset="0" stop-color="#efdfcb" stop-opacity=".5"/>
-        <stop offset="1" stop-color="#efdfcb" stop-opacity=".16"/>
-      </linearGradient>
-    </defs>
-    <rect id="spotDark" fill="#261710" fill-opacity=".58" mask="url(#spotMask)"/>
-    <polygon id="beamHaze" fill="url(#beamGrad)"/>
-    <circle id="lamp" r="7" fill="#efdfcb"/>
-  </svg>
+  <!-- the spotlight: a dark sheet with a soft-edged wedge of light cut out of it, hung from the lamp at the top
+       centre. It is painted once and from then on only turned to aim, which costs nothing per frame
+       (it used to be an SVG with a blurred mask, redrawn whole for every move of the beam: very slow in Safari) -->
+  <div class="spot" id="spot" aria-hidden="true">
+    <div class="spot-turn" id="spotTurn"><i class="spot-dark"></i><i class="spot-haze"></i></div>
+    <i class="spot-lamp"></i>
+  </div>
 
   <aside class="bio" id="bio" role="status" aria-live="polite">
     <p class="bio-role"></p>
