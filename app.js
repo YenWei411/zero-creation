@@ -1952,6 +1952,13 @@
     sec.classList.remove("pre-type");
     for (const [el, text] of typed) el.textContent = text;
   }
+  // the postmark on the contact page carries today's date
+  const pmDay = $(".pc-cancel .day"), pmYr = $(".pc-cancel .yr");
+  if (pmDay && pmYr) {
+    const d = new Date();
+    pmDay.textContent = `${String(d.getDate()).padStart(2, "0")} ${["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"][d.getMonth()]}`;
+    pmYr.textContent = d.getFullYear();
+  }
   const csDate = $(".cs-date");
   if (csDate) csDate.textContent = new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
 
