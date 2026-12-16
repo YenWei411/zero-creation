@@ -155,6 +155,9 @@
         const c1 = Math.round(mainTop + y);
         s.style.setProperty("--c0", c1 - VH + "px"); s.style.setProperty("--c1", c1 + "px");
         s.style.setProperty("--oy", (VH / 2 - stick).toFixed(1) + "px");
+        // and where this page itself comes up (the team's picture is held still over that stretch on a phone)
+        const a1 = Math.round(mainTop + y - h);
+        s.style.setProperty("--a0", a1 - VH + "px"); s.style.setProperty("--a1", a1 + "px");
       }
     }
     mainH = y;
@@ -205,20 +208,22 @@
       teamLanding = coming && t < H - 1.5;
       teamSec.classList.toggle("arriving", coming && !teamLanding);
       teamSec.classList.toggle("landing", teamLanding);
-      teamPinEl.style.transform = teamLanding ? `translateY(${(-t).toFixed(1)}px)` : "";
+      teamSec.classList.toggle("held", teamLanding && SDA);   // the browser holds it (style.css); by hand where it can't
+      teamPinEl.style.transform = teamLanding && !SDA ? `translateY(${(-t).toFixed(1)}px)` : "";
       paperSync();
     }
     sections.forEach((s, i) => {
       const next = sections[i + 1];
       const p = next && !next.classList.contains("arriving") && !next.classList.contains("landing") ? clamp((H - viewTop(next)) / H, 0, 1) : 0;
-      // the browser does the shrinking itself where it can; not for the page under the team on a phone, which
-      // stays as it is while the team lands on it and only shrinks on the way back
-      const sd = SDA && !!next && !(next === teamSec && next.classList.contains("steps"));
+      // the browser does the shrinking itself where it can; not for the page under the team on a phone while
+      // the team is landing on it (it stays as it is then, and only shrinks on the way back)
+      const sd = SDA && !!next && !next.classList.contains("arriving") && !next.classList.contains("landing");
+      let swap = false;   // changing hands: whoever has it now is set right, even if the page hasn't moved
       if (sd !== !!s._sd) {
-        s._sd = sd; s.classList.toggle("sd", sd); s._cover = undefined;
+        s._sd = sd; s.classList.toggle("sd", sd); swap = true;
         if (sd) { s.style.transform = ""; s.style.transformOrigin = ""; const sh = shades.get(s); if (sh) sh.style.opacity = ""; }
       }
-      if (p !== s._cover) {
+      if (p !== s._cover || swap) {
         // as the next page starts up over "remembered", the word stays on the eye
         if (s.id === "about" && p > .02 && p < .5 && (s._cover || 0) <= .02) afterimage();
         const hid = p >= 1 !== (s._cover || 0) >= 1;
@@ -242,10 +247,14 @@
       if (away === !!s._away) return;
       s._away = away; s.classList.toggle("away", away);
       if (!LITE.matches) return;
-      for (const v of $$("video", s)) {
-        if (away) { if (v.getAttribute("src")) { v.pause(); v.preload = "none"; v.removeAttribute("src"); v.load(); } }
-        else if (v.dataset.film) { v.setAttribute("src", v.dataset.film); syncVideo(v); }
-      }
+      clearTimeout(s._awayT);
+      // letting go of films is heavy work for a phone, and this is the moment the page over it has just arrived
+      // (on the team page, with its clippings still falling): it waits until that is over
+      if (away) s._awayT = setTimeout(() => {
+        if (!s._away) return;
+        for (const v of $$("video", s)) if (v.getAttribute("src")) { v.pause(); v.preload = "none"; v.removeAttribute("src"); v.load(); }
+      }, 2000);
+      else for (const v of $$("video", s)) if (v.dataset.film && !v.getAttribute("src")) { v.setAttribute("src", v.dataset.film); syncVideo(v); }
     });
   }
 
@@ -1301,18 +1310,18 @@
     if (badge && !reduced) {
       // the badge counts up as the likes come in
       badge.textContent = "1";
-      el._timers = [[1500, "3", 2], [1900, "12", 3], [2250, "48", 4], [2600, "99+", 7]].map(([ms, v, n]) => setTimeout(() => {
+      el._timers = [[1000, "3", 2], [1300, "12", 3], [1550, "48", 4], [1800, "99+", 7]].map(([ms, v, n]) => setTimeout(() => {
         badge.textContent = v;
         badge.animate([{ transform: "scale(1.28)" }, { transform: "scale(1)" }], { duration: 240, easing: "cubic-bezier(.3, 1.6, .5, 1)" });
         hearts(badge, n);   // more of them each time the count jumps
       }, ms));
       // and they keep coming, one or two at a time, for as long as the step is up
-      el._timers.push(setTimeout(() => { el._hearts = setInterval(() => { if (!document.hidden) hearts(badge, Math.random() < .3 ? 2 : 1); }, 800); }, 3300));
+      el._timers.push(setTimeout(() => { el._hearts = setInterval(() => { if (!document.hidden) hearts(badge, Math.random() < .3 ? 2 : 1); }, 800); }, 2250));
     } else if (badge) badge.textContent = "99+";
     const tc = $(".tc", el);
     if (tc && !reduced) {
       // the timecode runs for as long as the step is up
-      const t0 = performance.now() + 900, two = (n) => String(n).padStart(2, "0");
+      const t0 = performance.now() + 600, two = (n) => String(n).padStart(2, "0");
       el._tick = setInterval(() => {
         const t = Math.max(0, performance.now() - t0) / 1000, s = Math.floor(t);
         tc.textContent = `${two(Math.floor(s / 3600))}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}:${two(Math.floor((t - s) * 25))}`;
@@ -1326,7 +1335,7 @@
     // the straps come in first, then start following the windows, which begin again from the first
     if (ltBox && el.contains(ltBox)) {
       deckGo(0, true); deckPlay(); warm(deckVids[1]);
-      el._lt = setTimeout(() => ltBox.classList.add("synced"), reduced ? 0 : 2600);
+      el._lt = setTimeout(() => ltBox.classList.add("synced"), reduced ? 0 : 1800);
     }
   }
   function beatOff(el) {
@@ -1402,7 +1411,8 @@
   const merc = (lat) => -Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) * 180 / Math.PI;
   const KL = [101.69, merc(3.14)], MY = [102.3, merc(5.4)];   // Kuala Lumpur; the middle of the peninsula
   let klCv = null, klG = null, klDots = [], klInk = null, klCam = 0, klS = -99, klRaf = 0, klT0 = 0, klOn = false;
-  const KL_WAIT = 3.0;    // the words are read first (A, CREATIVE, AGENCY, FROM), the map comes in, the pin drops; then it moves
+  const KL_WAIT = 2.05;   // the words are read first (A, CREATIVE, AGENCY, FROM), the map comes in, the pin drops; then it moves
+  const KL_RATE = 1.4;    // and how fast it then plays, against the times written below
   function klViews(W, H) {
     return W / H < 1.8
       ? [{ x: 62, y: merc(14), w: 270 }, { x: 108.4, y: merc(3.8), w: 24 }, { x: KL[0], y: KL[1], w: 1.4 }]
@@ -1500,7 +1510,7 @@
     klFlag.classList.toggle("landed", landed);
   }
   function klStep(now) {
-    klS = (now - klT0) / 1000 - KL_WAIT;
+    klS = ((now - klT0) / 1000 - KL_WAIT) * (now - klT0 > KL_WAIT * 1000 ? KL_RATE : 1);
     klCam = klCamAt(klS);
     klDraw();
     klMap.classList.toggle("city", klS > 4.05);
@@ -1826,9 +1836,9 @@
     const xL = (mb.left + mb.right) / 2 - cx0, yL = capTop - r - cy0;     // sitting on the M
     const y0 = -(cy0 + r + 40);                                            // out of sight above
     const xE = mb.right - cx0 + r * .15;                                   // tipping off the M
-    const T1 = 620, B1 = 280, B2 = 170, P = 160, R1 = 340, F = 280, TAU = 460;
+    const T1 = 520, B1 = 250, B2 = 150, P = 130, R1 = 320, F = 260, TAU = 380;
     const v = 2 * (xE - xL) / R1, drop = -yL, xF = xE + v * F;
-    const D3 = Math.max(1, -xF), T3 = Math.min(2000, Math.max(1500, 2 * D3 / Math.max(v, .05)));
+    const D3 = Math.max(1, -xF), T3 = Math.min(1500, Math.max(1100, 2 * D3 / Math.max(v, .05)));
     const h1 = r * .5, h2 = r * .18;
     const t1 = T1, t2 = t1 + B1, t3 = t2 + B2, t4 = t3 + P, t5 = t4 + R1, t6 = t5 + F, t7 = t6 + T3, t8 = t7 + TAU;
     // the M gives under each landing: it dips, springs back a touch past, and settles
@@ -1971,13 +1981,13 @@
       await moveTo(c, r.left + r.width * .6, r.top + r.height * .62);
       await press(c);
       wakeGlobe(false);
-      await wait(c, 1500);
+      await wait(c, 1000);
       // and the empty one writes itself: "Your logo here"
       setTag("You're next?");
       slotText.classList.add("typing");
       for (let i = 1; i <= SLOT_COPY.length; i++) {
         slotText.textContent = SLOT_COPY.slice(0, i);
-        await wait(c, SLOT_COPY[i - 1] === " " ? 40 : 85);
+        await wait(c, SLOT_COPY[i - 1] === " " ? 30 : 60);
       }
       await wait(c, 500);
       slotText.classList.remove("typing");
@@ -2005,12 +2015,12 @@
       let prev = null;
       for (const ch of chs) {
         const newLine = prev && prev.closest(".u") !== ch.closest(".u");
-        if (newLine) await wait(c, 260);
+        if (newLine) await wait(c, 170);
         if (prev) prev.classList.remove("cur");
         ch.classList.add("on", "cur"); prev = ch;
-        await wait(c, 42 + Math.random() * 46);
+        await wait(c, 28 + Math.random() * 30);
       }
-      if (chs.length) await wait(c, 380);
+      if (chs.length) await wait(c, 250);
       typeDone(sec);
       sec.classList.add("done");
       let r = docRect($(".rec", sec));
@@ -2031,12 +2041,12 @@
       const u = $(".team-head .u", sec);
       u.style.setProperty("--u", 0);
       sec.classList.remove("await-head");
-      await wait(c, 450);
+      await wait(c, 300);
       const fs = parseFloat(getComputedStyle(u).fontSize), r = docRect(u);
       const y = r.bottom + fs * .12 - Math.max(3, fs * .1) / 2;
-      await moveTo(c, r.left, y, 650);
+      await moveTo(c, r.left, y, 450);
       await press(c);
-      await tween(c, 800, (e) => { u.style.setProperty("--u", e.toFixed(4)); place(r.left + r.width * e, y); });
+      await tween(c, 560, (e) => { u.style.setProperty("--u", e.toFixed(4)); place(r.left + r.width * e, y); });
       u.style.setProperty("--u", 1);
       // then BIG DREAMS. falls from the sky, one letter at a time
       await wait(c, dropDreams() + 150);
@@ -2118,6 +2128,7 @@
       scrollRest(() => { if (current === sec) rollZero(sec); });
     }
     document.documentElement.classList.toggle("at-end", sec === sections[sections.length - 1]);
+    if (sec.id === "gallery") warmPaper();
     updateStack();
     navLinks.forEach((a) => a.classList.toggle("active", a.dataset.group === sec.dataset.group));
     topbar.classList.toggle("on-dark", sec === work ? workStage.classList.contains("is-dark") : sec.classList.contains("dark"));
@@ -2769,6 +2780,12 @@
     const f = 100 * box.clientWidth / span.offsetWidth;
     stretchLetters(span, f, 0, 0, box.clientHeight);
   }
+  /** the clippings' pictures are fetched and unpacked a page early, so the fall isn't kept waiting for them */
+  function warmPaper() {
+    if (!paper || !stepsMode || paper._warm) return;
+    paper._warm = true;
+    for (const img of $$("img", paper)) { img.loading = "eager"; if (img.decode) img.decode().catch(() => {}); }
+  }
   const NP_ZOOM = { charlene: 1.85, tzeling: 1.12 };   // Charlene sits, so her head is small in the picture
   const NP_FACE = { racheal: [.48, .25] };  // her head tilts left of where the spotlight aims
   const NP_FACE_AT = { charlene: .5 };      // her face in the middle, so the cap isn't cut off
@@ -3098,13 +3115,13 @@
         }
         c.animate([
           { transform: `${P}translate3d(${side * 6}%, -10%, 620px) rotateX(${20 + k * 3}deg) rotateY(${side * 9}deg) rotate(${r - side * 14}deg)`,
-            opacity: 0, filter: "drop-shadow(0 40px 30px rgba(0,0,0,.08)) blur(6px)", easing: "cubic-bezier(.5,0,.85,.5)" },
+            opacity: 0, filter: "blur(6px)", easing: "cubic-bezier(.5,0,.85,.5)" },
           { offset: .16, opacity: 1 },
           { offset: .66, transform: `${P}translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) rotate(${r * .6}deg)`,
-            filter: "drop-shadow(0 2px 2px rgba(0,0,0,.24)) blur(0px)", easing: "cubic-bezier(.2,.7,.3,1)" },
+            filter: "blur(0px)", easing: "cubic-bezier(.2,.7,.3,1)" },
           { offset: .8, transform: `${P}translate3d(0, -1%, 24px) rotateX(-3deg) rotateY(0deg) rotate(${r * 1.25}deg)`, easing: "cubic-bezier(.5,0,.6,1)" },
           { transform: `${P}translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) rotate(${r}deg)`, opacity: 1,
-            filter: "drop-shadow(0 2px 2px rgba(0,0,0,.22)) blur(0px)" },
+            filter: "blur(0px)" },
         ], { duration: 900, delay: k * 150, fill: "backwards" });
       });
       // the thud of the first one landing
@@ -3159,10 +3176,11 @@
       sh.style.setProperty("--gx", (50 - nx * 40).toFixed(0) + "%");
       sh.style.setProperty("--gy", (50 - ny * 40).toFixed(0) + "%");
       sh.style.setProperty("--ps", ps); sh.style.setProperty("--sh", 1);
+      clip.classList.add("lit");
     };
     const release = (clip) => {
       if (!clip) return;
-      clip.classList.remove("pressing");
+      clip.classList.remove("pressing", "lit");
       const sh = $(".np-sheet", clip);
       ["--rx", "--ry", "--ps", "--sh"].forEach((v) => sh.style.removeProperty(v));
     };
