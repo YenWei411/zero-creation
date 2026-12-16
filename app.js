@@ -767,10 +767,12 @@
   function sizeWorkHolders() {
     const col = $(".copycol", workStage);
     if (!col || !col.offsetWidth) return;
-    const measure = (el, html) => {
+    // free: as wide as its own words want, up to `free` px (a number's label is as wide as its words, so the width
+    // of the label that happens to be showing now says nothing about how another client's will wrap)
+    const measure = (el, html, free) => {
       const probe = el.cloneNode(false);
       probe.removeAttribute("data-k");
-      probe.style.cssText = `position:absolute;left:0;top:0;visibility:hidden;min-height:0;width:${el.getBoundingClientRect().width}px`;
+      probe.style.cssText = `position:absolute;left:0;top:0;visibility:hidden;min-height:0;` + (free ? `width:max-content;max-width:${free}px` : `width:${el.getBoundingClientRect().width}px`);
       probe.append(...htmlLines(html).map((chars) => { const ln = document.createElement("span"); ln.className = "ln"; ln.textContent = chars.join(""); return ln; }));
       col.append(probe);
       const h = probe.getBoundingClientRect().height;
@@ -791,9 +793,26 @@
     const stats = $(".stats", workStage);
     stats.style.minHeight = "";
     const labels = $$(".stat .label", workStage);
-    const lh = Math.max(...CLIENTS.flatMap((d) => d.stats.map((st, k) => measure(labels[k] || labels[0], st[1]))));
+    const lh = Math.max(...CLIENTS.flatMap((d) => d.stats.map((st, k) => measure(labels[k] || labels[0], st[1], col.getBoundingClientRect().width / d.stats.length))));
     const flipH = $(".flip", workStage).getBoundingClientRect().height;
     stats.style.minHeight = Math.ceil(flipH + parseFloat(getComputedStyle(labels[0]).marginTop) + lh) + "px";
+    fitPhones();
+  }
+  /** phones: the three film windows are as wide as the room under the words allows, so that they end clear of the
+      row of client numbers at the foot of the page (style.css: --pw) */
+  const NARROW = matchMedia("(max-width: 600px)");
+  function fitPhones() {
+    const row = $(".phones", workStage), pager = $(".pager", workStage);
+    workStage.style.removeProperty("--pw"); workStage.classList.remove("tight");
+    if (!NARROW.matches || !row || !pager) return;
+    // in the stage's own pixels: the page may be drawn slightly small while another page is over it
+    const st = workStage.getBoundingClientRect(), f = st.height / workStage.offsetHeight || 1;
+    const scr = $(".screen", row), full = scr.getBoundingClientRect().width / f;
+    const fit = () => Math.min(full, ((pager.getBoundingClientRect().top - row.getBoundingClientRect().top) / f - 14) * 9 / 18.6);
+    let w = fit();
+    // a very short screen: the logo and "What we did" make way, or the films would be too small to see
+    if (w < 64) { workStage.classList.add("tight"); w = fit(); }
+    if (w < full - .5) workStage.style.setProperty("--pw", Math.max(56, Math.floor(w)) + "px");
   }
   function updateWork() {
     if (holdWork) return;
@@ -3096,6 +3115,7 @@
   const boot = () => {
     document.body.classList.add("ready"); bootAt = performance.now();
     fitHeads();
+    sizeWorkHolders();   // again now the fonts are in: the words' heights decide how much room the film windows get
     fitDreams();
     layoutTeam();
     setTimeout(() => { booted = true; pickSection(); }, reduced ? 0 : 1500); // let the hero text float in first

@@ -868,6 +868,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 @keyframes blink { 50% { opacity: 0; } }
 
 /* ================= WORK PAGES ================= */
+@supports (height: 100svh) { :root { --tb: calc(100vh - 100svh); } }
 .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(28px, 4vw, 72px); align-items: center; }
 .copycol .kicker { font-family: var(--serif); font-size: clamp(24px, 2.4vw, 36px); line-height: 1.1; margin: 16px 0 24px; transform: scaleY(1.08); transform-origin: left; }
 .copycol h3 { font-size: 13px; letter-spacing: .01em; font-weight: 600; margin: 20px 0 4px; }
@@ -1302,12 +1303,22 @@ p.reel, .stat .reel { display: block; }
   .ph::before { left: -1.5px; } .ph::after { right: -1.5px; }
   .scr { padding: 5px; border-radius: 7px; }
   .rec-tag { top: 13px; left: 14px; font-size: 10px; }
-  .work-stage .stats { gap: 16px; margin-top: 16px; }
+  /* the client pages: everything between the top bar and the row of client numbers, starting right under the bar
+     (centred, the words ran up under the bar and the films down over the numbers). --tb is what Safari's toolbar
+     covers at the bottom of a page while it is showing; --pw, the width of a film window, is set by app.js
+     (fitPhones) so that the three of them take exactly the room that is left. */
+  .work-stage { justify-content: flex-start; padding-top: calc(var(--bar-h) + 16px); padding-bottom: calc(var(--tb, 0px) + 44px); }
+  .work-stage .split { gap: 14px; }
+  .work-stage .copycol .kicker { margin: 8px 0 10px; }
+  .work-stage .copycol h3 { margin-top: 10px; }
+  .work-stage .pager { bottom: calc(var(--tb, 0px) + 18px); }
+  .work-stage.tight .client-mark, .work-stage.tight .copycol h3:nth-of-type(2), .work-stage.tight [data-k="did"] { display: none; }   /* very short screens (app.js: fitPhones) */
+  .work-stage .stats { gap: 16px; margin-top: 12px; }
   .flip { font-size: 21px; }
   .stat .label { font-size: 11px; margin-top: 4px; }
   .phones { gap: 8px; }
-  .client-mark { --lb: 44px; margin-bottom: 12px; }
-  .phone { width: calc((100vw - 72px - 16px) / 3); }   /* three across, inside the side lines */
+  .client-mark { --lb: 36px; margin-bottom: 10px; }
+  .phone { width: var(--pw, calc((100vw - 72px - 16px) / 3)); }   /* three across, inside the side lines; narrower when the page is short */
   .split > * { min-width: 0; }
   .pager { right: var(--edge); justify-content: space-between; gap: 0; }
   .pager a span { display: none; }
