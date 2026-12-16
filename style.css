@@ -201,6 +201,19 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   box-shadow: 0 -22px 60px -18px rgba(0,0,0,.5);
 }
 .page-shade { position: absolute; inset: 0; z-index: 60; background: var(--shade); opacity: 0; pointer-events: none; }
+/* a covered page shrinks back and darkens as the next one comes up over it. Tied to the scroll by the browser
+   itself, so it keeps step with the finger (app.js gives each page --c0/--c1, the stretch of scroll in which
+   the next page crosses the screen, and sets it by hand where a browser can't do this) */
+@supports (animation-timeline: scroll()) {
+  #main > section.sd { transform-origin: 50% var(--oy, 50vh); animation: pg-cover linear forwards; animation-timeline: scroll(root block); animation-range: var(--c0, 0px) var(--c1, 100vh); }
+  #main > section.sd > .page-shade { animation: pg-shade linear forwards; animation-timeline: scroll(root block); animation-range: var(--c0, 0px) var(--c1, 100vh); }
+}
+/* the end of the page, pulled like a rubber band (app.js): the last page lifts off the dark base, and that is
+   what shows under it, not the page it is lying on. Where the script does this the browser's own effect is off. */
+html.rubber.at-end, html.rubber.at-end body { overscroll-behavior-y: none; }   /* only on the last page: pull-to-refresh at the top stays */
+#main > section.slide.pulled:not(:first-child) { box-shadow: 0 -22px 60px -18px rgba(0,0,0,.5), 0 60vh 0 0 var(--body-bg); }
+@keyframes pg-cover { from { transform: scale(1); } to { transform: scale(.93); } }
+@keyframes pg-shade { from { opacity: 0; } to { opacity: .62; } }
 .snap-mark { position: absolute; left: 0; width: 1px; height: 1px; scroll-snap-align: start; scroll-snap-stop: always; pointer-events: none; }
 
 /* ================= SLIDES ================= */

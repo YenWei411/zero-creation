@@ -136,6 +136,11 @@
      --------------------------------------------------------- */
   const main = $("#main");
   const NAT = new Map();
+  /* A covered page shrinks and darkens by how far the next one has come up. Where the browser can tie an
+     animation to the scroll itself, it does that (style.css, section.sd): the page then moves on the very frame
+     the scroll does, on a phone too, where a script only hears about a scroll a frame or two late. Elsewhere
+     updateStack sets it by hand, as before. */
+  const SDA = !!window.CSS && CSS.supports("animation-timeline: scroll()") && CSS.supports("animation-range: 0px 1px") && !/[?&]nosd\b/.test(location.search);   // ?nosd: by hand, to compare
   let mainTop = 0, mainH = 0, stackCur = null;
   function layoutStack() {
     mainTop = main.getBoundingClientRect().top + scrollY;
@@ -145,6 +150,12 @@
       s.style.setProperty("--stick", stick + "px");
       NAT.set(s, { top: mainTop + y, rel: y, h, stick });
       y += h;
+      // where on the scroll the next page comes up over this one, for the browser to shrink it by (see SDA)
+      if (SDA) {
+        const c1 = Math.round(mainTop + y);
+        s.style.setProperty("--c0", c1 - VH + "px"); s.style.setProperty("--c1", c1 + "px");
+        s.style.setProperty("--oy", (VH / 2 - stick).toFixed(1) + "px");
+      }
     }
     mainH = y;
     // scroll-snap points live outside the sticky pages, at their natural tops.
@@ -200,6 +211,13 @@
     sections.forEach((s, i) => {
       const next = sections[i + 1];
       const p = next && !next.classList.contains("arriving") && !next.classList.contains("landing") ? clamp((H - viewTop(next)) / H, 0, 1) : 0;
+      // the browser does the shrinking itself where it can; not for the page under the team on a phone, which
+      // stays as it is while the team lands on it and only shrinks on the way back
+      const sd = SDA && !!next && !(next === teamSec && next.classList.contains("steps"));
+      if (sd !== !!s._sd) {
+        s._sd = sd; s.classList.toggle("sd", sd); s._cover = undefined;
+        if (sd) { s.style.transform = ""; s.style.transformOrigin = ""; const sh = shades.get(s); if (sh) sh.style.opacity = ""; }
+      }
       if (p !== s._cover) {
         // as the next page starts up over "remembered", the word stays on the eye
         if (s.id === "about" && p > .02 && p < .5 && (s._cover || 0) <= .02) afterimage();
@@ -208,6 +226,7 @@
         if (hid) { $$("video", s).forEach(syncVideo); if (s.id === "about") filmsSync(); }   // wholly under the next page: its videos and its film stop (and start again when it shows)
         let sh = shades.get(s);
         if (!sh) { sh = document.createElement("i"); sh.className = "page-shade"; sh.setAttribute("aria-hidden", "true"); s.appendChild(sh); shades.set(s, sh); }
+        if (sd) return;
         sh.style.opacity = (p * .62).toFixed(3);
         if (p > 0) {
           s.style.transformOrigin = `50% ${(H / 2 - viewTop(s)).toFixed(1)}px`;
@@ -2074,6 +2093,15 @@
   }
 
   let current = null;
+  /** call back once the page has stopped moving (a swipe has landed on its page) */
+  function scrollRest(fn) {
+    let y = scrollY, t = performance.now();
+    const tick = () => {
+      if (scrollY !== y) { y = scrollY; t = performance.now(); }
+      if (performance.now() - t >= 90) fn(); else setTimeout(tick, 30);
+    };
+    setTimeout(tick, 30);
+  }
 
   async function enter(sec) {
     if (current === sec) return;
@@ -2083,7 +2111,13 @@
     // finish whatever the previous section was in the middle of
     if (prev && !played.has(prev.id)) complete(prev);
 
-    if (sec.id === "contact") rollZero(sec);
+    // the reel rolls in once the page has landed: working out its path takes a moment, and in the middle of
+    // the slide that moment showed as a hitch. Until then the word waits out of sight, as it does before a roll.
+    if (sec.id === "contact" && zer0 && !reduced) {
+      cancelAnimationFrame(zer0._raf); zer0.classList.remove("zdone", "fly"); zer0.classList.add("pre");
+      scrollRest(() => { if (current === sec) rollZero(sec); });
+    }
+    document.documentElement.classList.toggle("at-end", sec === sections[sections.length - 1]);
     updateStack();
     navLinks.forEach((a) => a.classList.toggle("active", a.dataset.group === sec.dataset.group));
     topbar.classList.toggle("on-dark", sec === work ? workStage.classList.contains("is-dark") : sec.classList.contains("dark"));
@@ -2132,6 +2166,59 @@
     }
   }
   addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(pickSection); } }, { passive: true });
+
+  /* The very end of the page gives like a rubber band: pull past it and the last page comes up after the finger,
+     less and less the further you pull, and springs back when you let go. iPhones, iPads and Macs do this by
+     themselves, so there it is left to them; this is for Android phones (touch) and for a wheel or a touchpad
+     on other computers. ?rubber turns it on anywhere, to try it. */
+  (function rubberBand() {
+    const last = sections[sections.length - 1], root = document.documentElement;
+    const apple = /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent);
+    if (!last || reduced || (apple && !/[?&]rubber\b/.test(location.search))) return;
+    root.classList.add("rubber");                      // on the last page the browser's own glow or stretch makes way for it (enter)
+    const EASE = "cubic-bezier(.22,1,.36,1)";
+    let off = 0, anim = null, anchor = null, maxY = 0, raf = 0, want = 0, wheelPull = 0, wheelT = 0;
+    // as iOS has it: the page follows by a little over half at first, and never by more than the screen
+    const band = (x) => { const d = innerHeight; return (1 - 1 / (x * .55 / d + 1)) * d; };
+    const unband = (v) => { const d = innerHeight; return (1 / (1 - Math.min(v, d * .9) / d) - 1) * d / .55; };
+    const now = () => anim ? Math.max(0, -new DOMMatrixReadOnly(getComputedStyle(last).transform).m42) : off;
+    const atEnd = () => scrollY >= maxY - 1.5;
+    const measure = () => { maxY = root.scrollHeight - innerHeight; };
+    function put(v, ms) {
+      const from = now();
+      if (anim) { anim.cancel(); anim = null; }
+      off = v;
+      last.classList.toggle("pulled", v > 0 || !!ms);
+      last.style.transform = v > 0 ? `translate3d(0, ${(-v).toFixed(1)}px, 0)` : "";
+      if (!ms || Math.abs(from - v) < .5) { if (!v) last.classList.remove("pulled"); return; }
+      const a = anim = last.animate([{ transform: `translate3d(0, ${(-from).toFixed(1)}px, 0)` }, { transform: `translate3d(0, ${(-v).toFixed(1)}px, 0)` }], { duration: ms, easing: EASE });
+      a.onfinish = a.oncancel = () => { if (anim === a) { anim = null; if (!off) last.classList.remove("pulled"); } };
+    }
+    const letGo = () => { anchor = null; wheelPull = 0; cancelAnimationFrame(raf); raf = 0; if (now() > 0) put(0, 520); };
+    // a finger: it only counts from where the page ran out, and only while the page is still at its end
+    addEventListener("touchstart", (e) => { anchor = null; if (e.touches.length === 1 && !(e.target.closest && e.target.closest("dialog"))) measure(); else maxY = Infinity; }, { passive: true });
+    addEventListener("touchmove", (e) => {
+      if (e.touches.length !== 1 || maxY === Infinity) return;
+      const y = e.touches[0].clientY;
+      if (!atEnd()) { if (anchor != null) letGo(); return; }
+      if (anchor == null) anchor = y + unband(now());
+      want = band(Math.max(0, anchor - y));
+      if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (anchor != null) put(want, 0); });
+    }, { passive: true });
+    addEventListener("touchend", letGo, { passive: true });
+    addEventListener("touchcancel", letGo, { passive: true });
+    // a wheel or a touchpad: each push past the end stretches it a little further; it springs back when they stop
+    addEventListener("wheel", (e) => {
+      if (current !== last || e.ctrlKey) return;
+      if (e.deltaY <= 0) { if (wheelPull) { clearTimeout(wheelT); letGo(); } return; }
+      measure();
+      if (!atEnd()) return;
+      const d = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY;
+      wheelPull = Math.min(innerHeight * 1.2, wheelPull + d * .5);
+      put(band(wheelPull), 140);
+      clearTimeout(wheelT); wheelT = setTimeout(letGo, 150);
+    }, { passive: true });
+  })();
   onResize(() => { fitHeads(); sizeWorkHolders(); layoutTeam(); layoutStack(); layoutSpot(); fitDreams(); });
   sizeWorkHolders();
   document.fonts?.ready.then(sizeWorkHolders);
