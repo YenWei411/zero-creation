@@ -242,6 +242,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .u.bold { font-variation-settings: "wght" 900, "wdth" 112; letter-spacing: -.005em; }
 .u.hollow { color: transparent; -webkit-text-stroke: .024em var(--ink); }
 @property --u { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --sh-em { syntax: "<length>"; inherits: true; initial-value: 0px; }   /* a word's em, handed down to its letters as a fixed length */
 
 /* ZER0.: a slashed zero that rolls in and leaves the word behind it */
 .zer0 > span { display: inline-block; }
@@ -380,25 +381,34 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   mask-composite: intersect; }
 .beat-who .bu::before { content: attr(data-t); padding: .3em .18em .3em .16em; color: var(--ag-in); }
 /* CREATIVE AGENCY float above the page: a sliver of thickness under each letter, then the letters'
-   own shadow cast well below them, sharp enough to read as the letters */
-.who-l2 .y2k, .who-l2 .bu { filter: drop-shadow(0 .014em 0 rgba(20, 14, 10, .2)) drop-shadow(0 .014em 0 rgba(20, 14, 10, .12))
+   own shadow cast well below them, sharp enough to read as the letters.
+   The shadow belongs to whatever comes in: each sticker of CREATIVE, and AGENCY as one word. On the group, Safari
+   leaves the shadow out for as long as anything inside is still moving, so it turned up after the letters had landed.
+   A sticker is tilted (--r) and has its own type size, so its shadow is sized by the word (--sh-em) and aimed
+   back the other way, to fall straight down the page like the rest. */
+.who-l2 .y2k { --sh-em: 1em; }
+.who-l2 .y { filter: drop-shadow(0 .02em 0 rgba(20, 14, 10, .2)) drop-shadow(0 .02em 0 rgba(20, 14, 10, .12)) drop-shadow(0 .38em .05em rgba(20, 14, 10, .24));
+  filter: drop-shadow(0 calc(.014 * var(--sh-em)) 0 rgba(20, 14, 10, .2)) drop-shadow(0 calc(.014 * var(--sh-em)) 0 rgba(20, 14, 10, .12))
+    drop-shadow(calc(.26 * var(--sh-em) * sin(var(--r))) calc(.26 * var(--sh-em) * cos(var(--r))) calc(.035 * var(--sh-em)) rgba(20, 14, 10, .24)); }
+.who-l2 .bu { filter: drop-shadow(0 .014em 0 rgba(20, 14, 10, .2)) drop-shadow(0 .014em 0 rgba(20, 14, 10, .12))
   drop-shadow(0 .26em .035em rgba(20, 14, 10, .24)); }
 .beat-who .bu::after { z-index: -1; background: #c6ff3d; }
 /* read at the pace you'd say it: "A", then CREATIVE slapped on letter by letter, then
    AGENCY shown whole, the highlighter drawn across it, FROM, and the pin dropped in */
 .beat-who .wa { transition: opacity .35s ease, transform .45s cubic-bezier(.2, .8, .2, 1); }
-.beat-who .g { display: inline-block; transition: transform .5s cubic-bezier(.2, .8, .2, 1) 1.05s, opacity .35s ease 1.05s; }
+.beat-who .g { display: inline-block; }
+.beat-who .bu { transition: transform .5s cubic-bezier(.2, .8, .2, 1) 1.05s, opacity .35s ease 1.05s; }   /* the word, not its letters: its shadow comes up with it */
 .beat-who .bu::after, .beat-who .bu::before { transition: -webkit-mask-size .55s cubic-bezier(.5, 0, .2, 1) 1.55s, mask-size .55s cubic-bezier(.5, 0, .2, 1) 1.55s; }
 /* the map, and the paper panel it sits on (which hides the film behind it), only come in once FROM has been read */
 .beat-who .kl-map { transition: opacity .6s ease 2.35s, transform .7s cubic-bezier(.2, .8, .2, 1) 2.35s; }
 .beat-who .wf { transition: opacity .35s ease 2.15s, transform .45s cubic-bezier(.2, .8, .2, 1) 2.15s; }
 .beat-who:not(.stuck) .wa, .beat-who:not(.stuck) .wf { opacity: 0; transform: translateY(.18em) scaleY(1.12); transition-duration: .15s; transition-delay: 0s; }
 .beat-who:not(.stuck) .y { transform: rotate(calc(var(--r) * -3)) scale(0); opacity: 0; transition-duration: .2s; transition-delay: 0s; }
-.beat-who:not(.stuck) .g { transform: translateY(.22em); opacity: 0; transition-duration: .2s; transition-delay: 0s; }
+.beat-who:not(.stuck) .bu { transform: translateY(.22em); opacity: 0; transition-duration: .2s; transition-delay: 0s; }
 .beat-who:not(.stuck) .bu::after, .beat-who:not(.stuck) .bu::before { --bu-t: 0; transition-duration: .2s; transition-delay: 0s; }
 .beat-who:not(.stuck) .kl-map { opacity: 0; transform: translateY(16px) scale(.98); transition-duration: .2s; transition-delay: 0s; }
 @media (prefers-reduced-motion: reduce) {
-  .beat-who:not(.stuck) .wa, .beat-who:not(.stuck) .wf, .beat-who:not(.stuck) .y, .beat-who:not(.stuck) .g { opacity: 1; transform: none; }
+  .beat-who:not(.stuck) .wa, .beat-who:not(.stuck) .wf, .beat-who:not(.stuck) .y, .beat-who:not(.stuck) .bu { opacity: 1; transform: none; }
   .beat-who:not(.stuck) .y { transform: rotate(var(--r)); }
   .beat-who:not(.stuck) .wa, .beat-who:not(.stuck) .wf { transform: scaleY(1.12); }
   .beat-who:not(.stuck) .bu::after, .beat-who:not(.stuck) .bu::before { --bu-t: 1; }
