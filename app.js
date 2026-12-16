@@ -875,12 +875,14 @@
     const dy = Math.abs(scrollY - filmY); filmY = scrollY;
     if (filmsOn && !reduced) { filmKick = Math.min(LITE.matches ? 2600 : 4200, filmKick + dy * 2.4); filmWake(); }
   }, { passive: true });
-  /* Phones: while a strip is only drifting, the drift is handed to the browser's own animation, which runs off the
-     page's thread and so stays even whatever else the page is doing (filmHand). A scroll, which gives the film its
-     push, takes it back for as long as the push lasts (filmTake). Both pick up exactly where the other left off. */
+  /* Phones: a strip is moved by the browser's own animation from the start, which runs off the page's thread and
+     so stays even whatever else the page is doing (filmHand). Racing out and the push a scroll gives are that same
+     animation played faster (filmLoop sets its speed, a few times a second), so the strip never waits on the page:
+     it used to be moved from here, frame by frame, for as long as a push lasted, and a page change is exactly when
+     the page is busiest, so the film stuttered as you scrolled. filmTake gives a strip back, to be measured again. */
   function filmHand(f, drift) {
     const w = f.setW, dur = w / drift * 1000, ends = f.F.dir > 0 ? [-w, 0] : [0, -w];
-    f.aw = w; f.adur = dur;
+    f.aw = w; f.adur = dur; f.rate = 1; f.rateAt = 0;
     f.anim = f.track.animate(ends.map((x) => ({ transform: `translate3d(${x}px, 0, 0)` })), { duration: dur, iterations: Infinity, easing: "linear" });
     f.anim.currentTime = (f.F.dir > 0 ? (f.x + w) / w : -f.x / w) * dur;
     if (!filmsOn) f.anim.pause();
@@ -910,7 +912,16 @@
       }
       if (!f.settled && t > 1500) { f.settled = true; f.el.classList.add("settled"); }
       const push = 2200 * Math.exp(-t / 360) + filmKick;
-      if (LITE.matches && !reduced && f.open && f.settled && f.setW && push < 3) { if (!f.anim) filmHand(f, drift); continue; }
+      if (LITE.matches && !reduced && f.setW) {
+        if (!f.anim) filmHand(f, drift);
+        // how many times its drift the film is running at; changed in steps, and no more often than the eye can tell
+        const rate = push < 3 ? 1 : 1 + push / drift;
+        if (rate !== f.rate && (rate === 1 || (now - f.rateAt > 110 && Math.abs(rate - f.rate) > f.rate * .1))) {
+          f.anim.updatePlaybackRate(rate); f.rate = rate; f.rateAt = now;
+        }
+        if (rate !== 1 || !f.open || !f.settled) live = true;
+        continue;
+      }
       if (f.anim) filmTake(f);
       if (!reduced) live = true;
       const v = reduced ? 0 : (drift + push) * f.F.dir;
@@ -2563,12 +2574,12 @@
   for (const id of STEP_ORDER) {
     const el = document.createElement("div");
     el.className = "who-one";
-    // the name four times over. The solid one moves down a row per person (Jackson's on
-    // the first row, Racheal's on the second ...); the rest are outlined echoes that fade
+    // the name four times over. The solid one is on the first row for everybody (a row lower per person
+    // put the later names behind their owners' heads); the rest are outlined echoes that fade
     // the further they are from it, and slide in after it. One box per letter, so each can
     // be stretched to its row's top and bottom line.
     const letters = [...WHO_NAME[id]].map((c) => c === " " ? '<i class="sp"> </i>' : `<i>${c}</i>`).join("");
-    const solidAt = STEP_ORDER.indexOf(id), ECHO = [0, 78, 50, 26];
+    const solidAt = 0, ECHO = [0, 78, 50, 26];
     el.innerHTML = '<span class="who-role" style="--k:1"></span>' + [0, 1, 2, 3].map((j) => {
       const d = Math.abs(j - solidAt);
       return d ? `<span class="who-row echo" style="--k:${d};--a:${ECHO[d]}%">${letters}</span>` : `<span class="who-row solid" style="--k:0">${letters}</span>`;

@@ -74,6 +74,9 @@
 
 * { box-sizing: border-box; }
 /* magnet paging: every swipe lands on exactly one page, a hard flick still stops at the next one */
+/* bright, whatever the phone is set to: "only light" is what stops a browser darkening the page by itself
+   (index.html says the same in a meta tag; the first line is for browsers that don't know "only") */
+:root { color-scheme: light; color-scheme: only light; }
 html { scroll-behavior: smooth; scroll-snap-type: y mandatory; overflow-x: clip; }
 body {
   margin: 0;
